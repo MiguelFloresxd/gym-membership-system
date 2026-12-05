@@ -4,7 +4,7 @@ Sistema web para administrar un gimnasio: socios, planes, membresías, pagos, co
 
 Proyecto del curso **Aplicaciones Web II (IS-624)**, Universidad Nacional de Moquegua.
 
-> 🚧 **Proyecto en desarrollo.** Se le siguen agregando módulos cada semana y todavía no hay una versión publicada en línea. Para verlo funcionando, por ahora hay que ejecutarlo en tu PC (ver [Cómo ejecutarlo](#cómo-ejecutarlo)).
+> **Proyecto en desarrollo.** Se le siguen agregando módulos cada semana y todavía no hay una versión publicada en línea.
 
 ## Tecnologías
 
