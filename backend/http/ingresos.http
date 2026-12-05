@@ -1,0 +1,211 @@
+# Pruebas del check-in con la extensión REST Client de VS Code.
+# Primero la 0 (login del personal) y la 1 (credencial del kiosco): las
+# marcaciones usan {{kiosco}}; las preparaciones, {{token}}.
+# Los resultados descritos suponen la base recién creada con
+# gymfit360-postgres.sql y las pruebas ejecutadas en orden. La prueba 2 le
+# quita el horario al plan Básico para que el resultado no dependa de la
+# hora en que se ejecuten; la 17 se lo devuelve.
+
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+@kiosco = {{credencial.response.body.token}}
+
+### 0. Iniciar sesión
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gymfit.com",
+  "password": "Admin123!"
+}
+
+### 1. El administrador pide la credencial del kiosco -> 201
+# @name credencial
+POST {{baseUrl}}/auth/kiosco
+Authorization: Bearer {{token}}
+
+### 2. Preparación: el plan Básico vale todo el día -> 200
+PUT {{baseUrl}}/tipos-membresia/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Básico",
+  "precioBase": 80,
+  "meses": 1,
+  "horarioInicio": null,
+  "horarioFin": null
+}
+
+### 3. Lucía, que entró hace 10 minutos -> 200 (duplicado: true, no se guarda)
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "45871236"
+}
+
+### 4. Carlos, membresía por vencer -> 201 (permitido, con aviso)
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "70214589"
+}
+
+### 5. Carlos otra vez, enseguida -> 200 (duplicado: true)
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "70214589"
+}
+
+### 6. Ana, membresía congelada -> 201 (denegado, motivo congelada)
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "42365478"
+}
+
+### 7. Ana insiste -> 201 otra vez (los denegados se guardan siempre)
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "42365478"
+}
+
+### 8. Un DNI que no es de ningún socio -> 404
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "99999999"
+}
+
+### 9. Sin DNI -> 400
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{}
+
+### 10. Con un campo de más -> 400
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "70214589",
+  "resultado": "permitido"
+}
+
+### 11. Preparación: un socio nuevo, sin membresía -> 201
+# @name socioNuevo
+POST {{baseUrl}}/socios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "dni": "76543210",
+  "nombre": "Jorge",
+  "paterno": "Ramos"
+}
+
+### 12. El socio nuevo marca -> 201 (denegado, motivo sin-membresia)
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "76543210"
+}
+
+### 13. Preparación: venderle una membresía que ya venció -> 201
+# El id del socio sale de la respuesta de la prueba 11 (@name socioNuevo).
+POST {{baseUrl}}/socios/{{socioNuevo.response.body.id}}/membresias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "tipoMembresiaId": 2,
+  "fechaInicio": "2026-01-01"
+}
+
+### 14. Marca otra vez -> 201 (denegado, motivo vencida)
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "76543210"
+}
+
+### 15. Preparación: el plan Básico pasa a valer solo de 05:00 a 06:00 -> 200
+PUT {{baseUrl}}/tipos-membresia/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Básico",
+  "precioBase": 80,
+  "meses": 1,
+  "horarioInicio": "05:00",
+  "horarioFin": "06:00"
+}
+
+### 16. Carlos (plan Básico) fuera de horario -> 201 (denegado, fuera-de-horario)
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "70214589"
+}
+
+### 17. Devolver el horario original del plan Básico -> 200
+PUT {{baseUrl}}/tipos-membresia/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Básico",
+  "precioBase": 80,
+  "meses": 1,
+  "horarioInicio": "06:00",
+  "horarioFin": "14:00"
+}
+
+### 18. Historial de Ana: sus intentos, el más reciente primero -> 200
+GET {{baseUrl}}/socios/3/ingresos
+Authorization: Bearer {{token}}
+
+### 19. Sin credencial -> 401
+POST {{baseUrl}}/ingresos
+Content-Type: application/json
+
+{
+  "dni": "70214589"
+}
+
+### 20. Con la sesión del PERSONAL en vez de la del kiosco -> 403
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "dni": "70214589"
+}
+
+### 21. La credencial del kiosco no abre el resto del sistema -> 403
+GET {{baseUrl}}/socios
+Authorization: Bearer {{kiosco}}

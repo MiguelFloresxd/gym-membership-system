@@ -1,0 +1,62 @@
+<!-- Visor pequeño en una esquina: no es decoración, es la única forma de que
+     quien está frente a la pantalla sepa si lo están viendo. -->
+<aside class="cam" [class.cam--oculta]="!opciones().activo || !opciones().visor">
+  <div class="cam__visor">
+    <video #video playsinline></video>
+    <canvas #lienzo></canvas>
+  </div>
+  <p class="cam__estado">{{ estadoTexto() }}</p>
+  <p class="cam__diagnostico">{{ errorCamara() ?? diagnostico() }}</p>
+</aside>
+
+@if (!opciones().activo || !opciones().visor) {
+  <p class="cam__apagada">{{ estadoTexto() }}</p>
+}
+
+@if (panelAbierto()) {
+  <!-- Panel de la cámara de ESTE equipo. Se guarda en este navegador. -->
+  <div class="panel" role="dialog" aria-label="Configuración de la cámara">
+    <h2>Cámara de este kiosco</h2>
+    <p class="panel__nota">Se guarda en este equipo. El umbral de parecido está en Configuración del sistema.</p>
+
+    <label class="panel__check">
+      <input type="checkbox" [ngModel]="opciones().activo" (ngModelChange)="cambiar('activo', $event)" />
+      Reconocimiento facial activo
+    </label>
+    <label class="panel__check">
+      <input type="checkbox" [ngModel]="opciones().visor" (ngModelChange)="cambiar('visor', $event)" />
+      Mostrar la imagen de la cámara
+    </label>
+
+    <label class="panel__campo">
+      <span>Cámara</span>
+      <select [ngModel]="opciones().camaraId" (ngModelChange)="cambiar('camaraId', $event)">
+        <option value="">Predeterminada</option>
+        @for (c of camaras(); track c.deviceId) {
+          <option [value]="c.deviceId">{{ c.label || 'Cámara ' + ($index + 1) }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="panel__fila">
+      <label class="panel__campo">
+        <span>Ancho mínimo del rostro</span>
+        <input type="number" step="0.01" min="0.05" max="0.6" [ngModel]="opciones().fraccionMinima" (ngModelChange)="cambiar('fraccionMinima', +$event)" />
+      </label>
+      <label class="panel__campo">
+        <span>Frontalidad mínima</span>
+        <input type="number" step="0.05" min="0" max="1" [ngModel]="opciones().frontalidadMinima" (ngModelChange)="cambiar('frontalidadMinima', +$event)" />
+      </label>
+      <label class="panel__campo">
+        <span>Analizar cada (ms)</span>
+        <input type="number" step="50" min="100" max="2000" [ngModel]="opciones().intervaloEscaneoMs" (ngModelChange)="cambiar('intervaloEscaneoMs', +$event)" />
+      </label>
+    </div>
+
+    <div class="panel__acciones">
+      <button type="button" (click)="restablecer()">Valores calibrados</button>
+      <button type="button" (click)="panelAbierto.set(false)">Cerrar</button>
+      <button type="button" class="panel__guardar" (click)="guardar()">Guardar</button>
+    </div>
+  </div>
+}

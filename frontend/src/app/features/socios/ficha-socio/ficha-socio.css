@@ -1,0 +1,183 @@
+.fs {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 3rem 6vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.fs__volver {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.fs__volver:hover {
+  color: var(--color-accent);
+}
+
+.fs__cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.fs__foto {
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 2px solid var(--color-accent);
+}
+
+.fs__identidad {
+  flex: 1;
+  min-width: 220px;
+}
+
+.fs__datos {
+  margin-top: 0.35rem;
+  color: var(--color-text-muted);
+}
+
+.fs__nota {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.fs__acciones {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.fs__aviso {
+  font-size: 0.9rem;
+}
+
+.fs__error {
+  margin-top: 0.5rem;
+  color: var(--color-ember);
+}
+
+/* Cuatro tarjetas en dos filas: membresía y deuda arriba, rostro y asistencia abajo. */
+.fs__tarjetas {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 1rem;
+}
+
+@media (max-width: 760px) {
+  .fs__tarjetas {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--borde-linea);
+  border-radius: 6px;
+  min-width: 0;
+}
+
+.tarjeta h2 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.tarjeta__grande {
+  color: var(--color-text);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tarjeta__grande--apagado {
+  color: var(--color-text-muted);
+}
+
+.tarjeta__grande--deuda {
+  color: var(--color-ember);
+}
+
+.tarjeta__detalle {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.tarjeta__detalle + .tarjeta__detalle {
+  margin-top: -0.25rem;
+}
+
+.tarjeta p .tarjeta__detalle {
+  margin-left: 0.5rem;
+}
+
+.tarjeta__enlace {
+  margin-top: auto;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.desplazable {
+  overflow-x: auto;
+}
+
+.desplazable .tabla {
+  min-width: 460px;
+}
+
+.desplazable th {
+  text-align: left;
+}
+
+.resultado {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.resultado--permitido {
+  background: rgba(198, 255, 61, 0.15);
+  color: var(--color-accent);
+}
+
+.resultado--denegado {
+  background: rgba(255, 90, 54, 0.15);
+  color: var(--color-ember);
+}
+
+.tarjeta__botones {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.tarjeta__borrar {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-ember);
+  cursor: pointer;
+}
+
+.tarjeta__borrar:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

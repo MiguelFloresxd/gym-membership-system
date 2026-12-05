@@ -1,0 +1,112 @@
+.planes {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 3rem 6vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.planes__encabezado {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.planes__pestanas {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pestana {
+  padding: 0.7rem 1.2rem;
+  border-radius: 4px;
+  border: 1px solid var(--borde-linea);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.pestana--activa {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  border-color: var(--color-text-muted);
+}
+
+.planes__error {
+  padding: 0.8rem 1rem;
+  border-radius: 4px;
+  border: 1px solid var(--color-ember);
+  color: var(--color-ember);
+}
+
+.planes__aviso {
+  padding: 2rem 0;
+  text-align: center;
+}
+
+.planes__nota {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border: 1px solid var(--borde-linea);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.8rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--borde-linea);
+  font-size: 0.92rem;
+}
+
+.tabla th {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla__fila--inactiva td {
+  color: var(--color-text-muted);
+}
+
+.tabla__acciones {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.tabla__acciones .boton {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.82rem;
+}
+
+.estado {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 3px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid var(--borde-linea);
+  color: var(--color-text-muted);
+}
+
+.estado--activo {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}

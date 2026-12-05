@@ -1,0 +1,82 @@
+<section class="usuarios">
+  <header class="usuarios__encabezado">
+    <div>
+      <h1>Usuarios</h1>
+      <p>Quiénes pueden entrar al sistema y qué puede hacer cada uno.</p>
+    </div>
+    <a routerLink="/usuarios/nuevo" class="boton boton--primario">Nuevo usuario</a>
+  </header>
+
+  <ul class="roles">
+    <li>
+      <span class="rol rol--admin">Administrador</span>
+      Todo el sistema: planes y precios, reportes, usuarios y borrar pagos.
+    </li>
+    <li>
+      <span class="rol rol--recepcion">Recepción</span>
+      El mostrador: socios, membresías, cobrar pagos y abrir el check-in.
+    </li>
+  </ul>
+
+  @if (errorMensaje()) {
+    <p class="usuarios__error">{{ errorMensaje() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="usuarios__aviso">Cargando usuarios…</p>
+  } @else {
+    <!-- En un celular la tabla puede ser más ancha que la pantalla: se desplaza
+         ella sola, sin mover toda la página. -->
+    <div class="desplazable">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of usuarios(); track u.id) {
+            <tr [class.tabla__fila--inactiva]="!u.activo">
+              <td>
+                <strong>{{ u.nombre }}</strong>
+                @if (esYo(u)) {
+                  <span class="tabla__yo">tú</span>
+                }
+                <small>{{ u.email }}</small>
+              </td>
+              <td>
+                <span class="rol" [class]="'rol rol--' + u.rol">{{ etiquetaRol(u.rol) }}</span>
+              </td>
+              <td>
+                <span class="estado" [class.estado--inactivo]="!u.activo">{{ u.activo ? 'Activo' : 'Desactivado' }}</span>
+              </td>
+              <td>
+                <div class="tabla__acciones">
+                  <a [routerLink]="['/usuarios', u.id]" class="boton boton--fantasma">Editar</a>
+                  <!-- Uno mismo no se puede desactivar: ni se ofrece el botón. -->
+                  @if (!esYo(u)) {
+                    <button
+                      type="button"
+                      class="boton boton--fantasma"
+                      [disabled]="cambiando() === u.id"
+                      (click)="cambiarEstado(u)"
+                    >
+                      {{ u.activo ? 'Desactivar' : 'Activar' }}
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="usuarios__nota">
+      Un usuario no se borra: se desactiva. Sus ventas y los ingresos que registró lo siguen nombrando.
+    </p>
+  }
+</section>

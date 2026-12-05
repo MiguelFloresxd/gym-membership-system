@@ -1,0 +1,58 @@
+# Pruebas de Ficha Médica y Protocolo de Emergencias con REST Client.
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+
+### 0. Iniciar sesión como administrador
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gymfit.com",
+  "password": "Admin123!"
+}
+
+### 1. GET: Obtener la ficha médica del socio 2 (Carlos) -> 200
+GET {{baseUrl}}/socios/2/ficha-medica
+Authorization: Bearer {{token}}
+
+### 2. PUT: Actualizar / Guardar la ficha médica de Carlos -> 200
+PUT {{baseUrl}}/socios/2/ficha-medica
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "grupoSanguineo": "A+",
+  "alergias": "Penicilina y AINEs",
+  "condicionesMedicas": "Hipertensión arterial en control médico",
+  "medicamentos": "Enalapril 10mg / Losartán 50mg",
+  "contactoEmergenciaNombre": "Rosa Paredes",
+  "contactoEmergenciaTelefono": "952777888",
+  "contactoEmergenciaParentesco": "Cónyuge",
+  "estadoAptitud": "con_restricciones",
+  "observaciones": "Controlar presión periódicamente. Hidratación constante."
+}
+
+### 3. PUT: Error con campo desconocido -> 400
+PUT {{baseUrl}}/socios/2/ficha-medica
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "contactoEmergenciaNombre": "Rosa",
+  "contactoEmergenciaTelefono": "952777888",
+  "campoInvalido": "hack"
+}
+
+### 4. PUT: Error sin teléfono de emergencia -> 400
+PUT {{baseUrl}}/socios/2/ficha-medica
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "contactoEmergenciaNombre": "Rosa Paredes"
+}
+
+### 5. GET: Socio inexistente -> 404
+GET {{baseUrl}}/socios/999/ficha-medica
+Authorization: Bearer {{token}}

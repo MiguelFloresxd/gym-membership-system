@@ -1,0 +1,134 @@
+# Pruebas de los reportes con la extensión REST Client de VS Code.
+# Primero la 0 (login). Los números descritos suponen la base recién creada
+# con gymfit360-postgres.sql. Todas son GET menos la 13 y la 14, que marcan
+# un ingreso para comprobar que el reporte lo refleja.
+# {{$localDatetime "YYYY-MM-DD"}} es la fecha de hoy en esta PC.
+
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+@kiosco = {{credencial.response.body.token}}
+@tokenRecepcion = {{loginRecepcion.response.body.token}}
+
+### 0. Iniciar sesión
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gymfit.com",
+  "password": "Admin123!"
+}
+
+### 1. Cobros de los últimos 6 meses (por defecto) -> 200
+# Seis meses, también los que no tuvieron pagos (total 0).
+GET {{baseUrl}}/reportes/cobros
+Authorization: Bearer {{token}}
+
+### 2. Cobros de los últimos 12 meses -> 200
+GET {{baseUrl}}/reportes/cobros?meses=12
+Authorization: Bearer {{token}}
+
+### 3. meses fuera de rango -> 400
+GET {{baseUrl}}/reportes/cobros?meses=0
+Authorization: Bearer {{token}}
+
+### 4. meses que no es número -> 400
+GET {{baseUrl}}/reportes/cobros?meses=seis
+Authorization: Bearer {{token}}
+
+### 5. Parámetro mal escrito (mes en vez de meses) -> 400
+GET {{baseUrl}}/reportes/cobros?mes=6
+Authorization: Bearer {{token}}
+
+### 6. Estado de membresías -> 200
+# 11 socios: 5 vigentes, 2 por vencer, 2 vencidas, 1 congelada y 1 sin
+# membresía. Por cobrar: S/ 365 en 4 membresías.
+GET {{baseUrl}}/reportes/membresias
+Authorization: Bearer {{token}}
+
+### 7. Asistencia de las últimas 4 semanas (por defecto) -> 200
+GET {{baseUrl}}/reportes/asistencia
+Authorization: Bearer {{token}}
+
+### 8. Asistencia de un rango elegido -> 200
+GET {{baseUrl}}/reportes/asistencia?desde=2026-10-01&hasta=2026-10-31
+Authorization: Bearer {{token}}
+
+### 9. Fecha que no existe -> 400
+GET {{baseUrl}}/reportes/asistencia?desde=2026-02-30
+Authorization: Bearer {{token}}
+
+### 10. desde posterior a hasta -> 400
+GET {{baseUrl}}/reportes/asistencia?desde=2026-10-31&hasta=2026-10-01
+Authorization: Bearer {{token}}
+
+### 11. hasta en el futuro -> 400
+GET {{baseUrl}}/reportes/asistencia?hasta=2099-01-01
+Authorization: Bearer {{token}}
+
+### 12. Rango de más de 92 días -> 400
+GET {{baseUrl}}/reportes/asistencia?desde=2026-01-01&hasta=2026-10-31
+Authorization: Bearer {{token}}
+
+### 13. Asistencia de hoy, quién marcó -> 200
+# Anotar "permitidos": después de la prueba 15 debe subir en 1.
+GET {{baseUrl}}/reportes/asistencia/{{$localDatetime "YYYY-MM-DD"}}
+Authorization: Bearer {{token}}
+
+### 14. Preparación: credencial del kiosco -> 201
+# @name credencial
+POST {{baseUrl}}/auth/kiosco
+Authorization: Bearer {{token}}
+
+### 15. Jorge marca en el kiosco -> 201 (permitido)
+# Si se repite antes de 30 minutos responde 200 y no se guarda nada.
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "47125836"
+}
+
+### 16. Asistencia de hoy otra vez -> 200 (un permitido más, Jorge arriba)
+GET {{baseUrl}}/reportes/asistencia/{{$localDatetime "YYYY-MM-DD"}}
+Authorization: Bearer {{token}}
+
+### 17. Detalle de un día con fecha inválida -> 400
+GET {{baseUrl}}/reportes/asistencia/2026-13-01
+Authorization: Bearer {{token}}
+
+### 18. Sin token -> 401
+GET {{baseUrl}}/reportes/membresias
+
+### 19. Con la credencial del kiosco -> 403
+# El kiosco solo registra ingresos: no puede ver reportes.
+GET {{baseUrl}}/reportes/membresias
+Authorization: Bearer {{kiosco}}
+
+### 20. Ventas del mes, por usuario -> 200
+# Sin fechas: del día 1 del mes a hoy. Cada venta dice quién la hizo.
+GET {{baseUrl}}/reportes/ventas
+Authorization: Bearer {{token}}
+
+### 21. Ventas de un rango, solo de María (usuario 2) -> 200
+GET {{baseUrl}}/reportes/ventas?desde=2026-10-01&hasta=2026-10-31&usuarioId=2
+Authorization: Bearer {{token}}
+
+### 22. usuarioId que no es número -> 400
+GET {{baseUrl}}/reportes/ventas?usuarioId=maria
+Authorization: Bearer {{token}}
+
+### 23. Preparación: iniciar sesión como recepción -> 200
+# @name loginRecepcion
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@gymfit.com",
+  "password": "Recepcion123!"
+}
+
+### 24. Recepción no ve reportes -> 403
+GET {{baseUrl}}/reportes/ventas
+Authorization: Bearer {{tokenRecepcion}}

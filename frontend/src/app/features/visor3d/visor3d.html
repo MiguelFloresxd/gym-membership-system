@@ -1,0 +1,83 @@
+<section class="visor">
+  <header class="visor__cabecera">
+    <h1>Equipos en 3D</h1>
+    <p>
+      Gira el modelo arrastrando con el mouse o con un dedo, acércalo con la rueda o
+      pellizcando, y tócalo para ver qué pieza es.
+    </p>
+  </header>
+
+  <div class="visor__cuerpo">
+    <div class="visor__escena">
+      <!-- Unity dibuja aquí. El id es OBLIGATORIO: Unity busca el canvas con "#" + id para
+           escuchar el teclado. touch-action: none (en el CSS) evita que la página se
+           desplace mientras el usuario gira el modelo con el dedo. -->
+      <canvas
+        #lienzo
+        id="unity-canvas"
+        class="visor__lienzo"
+        aria-label="Vista 3D del equipo seleccionado"
+      ></canvas>
+
+      @if (unity.estado() === 'cargando') {
+        <div class="visor__aviso">
+          <span>Cargando visor. {{ porcentaje() }} %</span>
+          <div class="visor__barra"><div [style.width.%]="porcentaje()"></div></div>
+        </div>
+      }
+      @if (unity.estado() === 'error') {
+        <div class="visor__aviso visor__aviso--error">
+          <span>No se pudo cargar el visor 3D.</span>
+          @if (unity.detalleError(); as detalle) {
+            <small class="visor__detalle">{{ detalle }}</small>
+          }
+        </div>
+      }
+    </div>
+
+    <aside class="visor__panel">
+      <h2>Equipo</h2>
+      <div class="visor__fila">
+        @for (modelo of modelos; track modelo) {
+          <button
+            type="button"
+            class="boton"
+            [class.boton--primario]="unity.modelo() === modelo"
+            [class.boton--fantasma]="unity.modelo() !== modelo"
+            [disabled]="!listo()"
+            (click)="mostrar(modelo)"
+          >
+            {{ modelo }}
+          </button>
+        }
+      </div>
+
+      <h2>Color</h2>
+      <div class="visor__fila">
+        @for (color of colores; track color.hex) {
+          <button
+            type="button"
+            class="visor__color"
+            [class.visor__color--activo]="colorActual() === color.hex"
+            [style.background]="color.hex"
+            [attr.aria-label]="'Color ' + color.nombre"
+            [attr.aria-pressed]="colorActual() === color.hex"
+            [disabled]="!listo()"
+            (click)="pintar(color)"
+          ></button>
+        }
+      </div>
+
+      <div class="visor__fila">
+        <button type="button" class="boton boton--fantasma" [disabled]="!listo()" (click)="alternarGiro()">
+          {{ unity.autoRotar() ? 'Pausar giro' : 'Girar' }}
+        </button>
+        <button type="button" class="boton boton--fantasma" [disabled]="!listo()" (click)="reiniciar()">
+          Reiniciar vista
+        </button>
+      </div>
+
+      <p class="visor__estado" aria-live="polite">{{ mensaje() }}</p>
+    </aside>
+  </div>
+</section>

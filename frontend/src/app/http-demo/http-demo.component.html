@@ -1,0 +1,25 @@
+<div class="demo-http">
+ 
+  <h3>GET — Obtener datos</h3>
+  <button (click)="onGetTodas()">Listar todas las tareas (GET)</button>
+  <input type="number" [(ngModel)]="idSeleccionado" placeholder="ID de tarea">
+  <button (click)="onGetUna()">Obtener tarea por ID (GET)</button>
+ 
+  <h3>POST — Crear un recurso</h3>
+  <input [(ngModel)]="titulo" placeholder="Título de la tarea">
+  <button (click)="onPost()">Crear tarea (POST)</button>
+ 
+  <h3>PUT — Reemplazar un recurso completo</h3>
+  <label><input type="checkbox" [(ngModel)]="completada"> Completada</label>
+  <button (click)="onPut()">Reemplazar tarea (PUT)</button>
+ 
+  <h3>PATCH — Actualizar parcialmente</h3>
+  <button (click)="onPatch()">Actualizar solo "completada" (PATCH)</button>
+ 
+  <h3>DELETE — Eliminar un recurso</h3>
+  <button (click)="onDelete()">Eliminar tarea (DELETE)</button>
+ 
+  <h3>Respuesta del servidor</h3>
+  <pre>{{ respuesta | json }}</pre>
+ 
+</div>

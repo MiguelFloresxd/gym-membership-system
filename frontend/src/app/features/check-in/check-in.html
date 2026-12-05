@@ -1,0 +1,88 @@
+<div class="checkin" [attr.data-estado]="estado()">
+  <!-- Franja de título: desaparece en pantalla completa, junto con los atajos. -->
+  @if (!pantallaCompleta()) {
+    <header class="checkin__franja">
+      <span>Check-in · kiosco</span>
+      <div class="checkin__franja-acciones">
+        <button type="button" (click)="alternarPantallaCompleta()">Pantalla completa</button>
+      </div>
+    </header>
+  }
+
+  <main class="checkin__escena">
+    <!-- El color del resultado baña la pantalla entera: es lo único que se
+         lee desde lejos y de reojo. -->
+    <div class="checkin__tinte"></div>
+
+    @if (estadoCredencial() !== 'lista') {
+      <!-- ─────────── SIN CREDENCIAL: el kiosco no puede trabajar ─────────── -->
+      <section class="reposo">
+        <p class="reposo__titulo">Check-in no disponible</p>
+        <p class="reposo__mensaje" [class.reposo__mensaje--error]="mensajeEsError()">
+          {{ estadoCredencial() === 'pidiendo' ? 'Preparando el kiosco…' : mensaje() }}
+        </p>
+      </section>
+    } @else if (!resultado()) {
+      <!-- ─────────── REPOSO: captura del DNI ─────────── -->
+      <section class="reposo">
+        <p class="reposo__titulo">Marca tu ingreso</p>
+        <div class="reposo__campo">
+          @if (!dni()) {
+            <span class="reposo__marcador">Ingresa tu DNI aquí…</span>
+          }
+          <input
+            #campoDni
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="20"
+            aria-label="Documento de identidad"
+            [value]="dni()"
+            [disabled]="procesando()"
+            (input)="alEscribir(campoDni.value)"
+            (keydown.enter)="registrar()"
+          />
+        </div>
+        <div class="reposo__subrayado"></div>
+        <p class="reposo__mensaje" [class.reposo__mensaje--error]="mensajeEsError()">{{ mensaje() }}</p>
+      </section>
+    } @else {
+      <!-- ─────────── RESULTADO ─────────── -->
+      @let r = resultado()!;
+      <section class="resultado" aria-live="assertive">
+        <!-- Los tres estados cambian de TEXTO además de color: para quien
+             no distingue verde de rojo, la palabra es lo que queda. -->
+        <h1 class="resultado__veredicto">{{ veredicto() }}</h1>
+        @if (r.socioNombre) {
+          <p class="resultado__nombre">{{ r.socioNombre }}</p>
+        }
+        @if (r.planNombre) {
+          <p class="resultado__plan">{{ r.planNombre }}</p>
+        }
+        @if (r.fechaFin) {
+          <p class="resultado__vence">Vence el {{ fechaCorta(r.fechaFin) }}</p>
+        }
+        <!-- El motivo: en un rechazo es lo más útil de la pantalla, porque
+             es lo que el socio va a repetir en recepción. -->
+        <p class="resultado__mensaje">{{ r.mensaje }}</p>
+        @if (r.via === 'rostro') {
+          <p class="resultado__via">Reconocido por su rostro</p>
+        }
+        <!-- Solo si debe algo: a quien está al día no se le muestra una alarma. -->
+        @if (r.saldoPendiente !== null && r.saldoPendiente > 0) {
+          <p class="resultado__saldo">Saldo pendiente {{ precioSoles(r.saldoPendiente) }}</p>
+        }
+      </section>
+    }
+  </main>
+
+  <!-- La cámara solo trabaja con la credencial lista. Se pausa mientras hay
+       un resultado en pantalla o un DNI en proceso. -->
+  @if (estadoCredencial() === 'lista') {
+    <app-camara-kiosco [pausado]="estado() !== 'reposo' || procesando()" (reconocido)="mostrar($event)" />
+  }
+
+  @if (!pantallaCompleta()) {
+    <footer class="checkin__atajos">Enter registrar · Esc limpiar · Ctrl+Alt+K pantalla completa</footer>
+  }
+</div>

@@ -1,0 +1,116 @@
+<section class="detalle">
+  @if (membresia(); as m) {
+    <a [routerLink]="['/socios', m.socioId, 'membresias']" class="detalle__volver">← {{ m.socioNombre }}</a>
+
+    <header class="detalle__encabezado">
+      <div>
+        <h1>{{ m.planNombre }}</h1>
+        <p>{{ m.socioNombre }} · del {{ fechaCorta(m.fechaInicio) }} al {{ fechaCorta(m.fechaFin) }}</p>
+        <small class="detalle__vendida">Vendida por {{ m.vendidaPor ?? '—' }}</small>
+      </div>
+      <div>
+        <span class="estado-membresia" [class]="'estado-membresia--' + m.estado">{{ etiquetaEstado(m.estado) }}</span>
+        <small class="detalle__estado">{{ detalleEstado(m) }}</small>
+      </div>
+    </header>
+
+    <div class="cuenta">
+      <div class="cuenta__cifra">
+        <span>Precio acordado</span>
+        <strong>{{ precioSoles(m.precioAcordado) }}</strong>
+      </div>
+      <div class="cuenta__cifra">
+        <span>Pagado</span>
+        <strong>{{ precioSoles(m.totalPagado) }}</strong>
+      </div>
+      <div class="cuenta__cifra" [class.cuenta__cifra--debe]="m.saldoPendiente > 0">
+        <span>Saldo</span>
+        <strong>{{ textoSaldo(m.saldoPendiente) }}</strong>
+      </div>
+      <div class="cuenta__barra">
+        <div class="cuenta__relleno" [style.width.%]="porcentaje()"></div>
+      </div>
+    </div>
+  }
+
+  @if (errorMensaje()) {
+    <p class="detalle__error">{{ errorMensaje() }}</p>
+  }
+
+  @if (membresia()) {
+    <form class="detalle__tarjeta" [formGroup]="formulario" (ngSubmit)="registrar()">
+      <h2>Registrar pago</h2>
+      <div class="detalle__fila">
+        <label class="campo">
+          <span>Monto (S/) *</span>
+          <input type="number" formControlName="monto" min="0.01" step="0.5" />
+          @if (formulario.controls.monto.touched && formulario.controls.monto.invalid) {
+            <small class="campo__error">El monto debe ser mayor que 0.</small>
+          }
+        </label>
+
+        <label class="campo">
+          <span>Método</span>
+          <select formControlName="metodo">
+            @for (opcion of metodos; track opcion.valor) {
+              <option [value]="opcion.valor">{{ opcion.texto }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="campo">
+          <span>Fecha *</span>
+          <input type="date" formControlName="fechaPago" [max]="hoy" />
+        </label>
+      </div>
+
+      <div class="detalle__acciones">
+        <button type="submit" class="boton boton--primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Registrar pago' }}
+        </button>
+      </div>
+    </form>
+
+    <h2>Pagos</h2>
+    @if (pagos().length === 0) {
+      <p class="detalle__aviso">Esta membresía todavía no tiene pagos.</p>
+    } @else {
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Monto</th>
+            <th>Método</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (pago of pagos(); track pago.id) {
+            <tr>
+              <td>{{ fechaCorta(pago.fechaPago) }}</td>
+              <td>{{ precioSoles(pago.monto) }}</td>
+              <td class="tabla__metodo">{{ pago.metodo }}</td>
+              <td class="tabla__acciones">
+                <!-- Borrar un pago es solo de administración (el backend responde 403 a recepción). -->
+                @if (auth.esAdmin()) {
+                  <button
+                    type="button"
+                    class="boton boton--peligro"
+                    [disabled]="borrando() === pago.id"
+                    (click)="eliminar(pago)"
+                  >
+                    Borrar
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="detalle__nota">
+        Un pago mal registrado se borra y se vuelve a registrar. El borrado es definitivo: a diferencia
+        de los socios, los pagos no tienen papelera.
+      </p>
+    }
+  }
+</section>

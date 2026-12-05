@@ -1,0 +1,36 @@
+<section class="rr">
+  <a [routerLink]="['/socios', id, 'ficha']" class="rr__volver">← Ficha del socio</a>
+
+  <header>
+    <h1>Registrar rostro</h1>
+    <p class="rr__socio">{{ nombre() }}</p>
+  </header>
+
+  <!-- El color del marco dice en qué va: ámbar buscando, lima capturando,
+       rojo si algo salió mal. -->
+  <div class="rr__visor" [attr.data-estado]="estado()">
+    <video #video playsinline></video>
+    <canvas #lienzo></canvas>
+    @if (flash(); as n) {
+      <div class="rr__flash">{{ n }}</div>
+    }
+  </div>
+
+  <div class="rr__progreso" aria-label="Muestras tomadas">
+    @for (p of puntos; track p) {
+      <span class="rr__punto" [class.rr__punto--lleno]="p < tomadas()"></span>
+    }
+  </div>
+
+  <p class="rr__principal">{{ principal() }}</p>
+  <p class="rr__secundario">{{ secundario() }}</p>
+
+  @if (estado() === 'limite' || estado() === 'duplicado' || estado() === 'inconsistente' || estado() === 'error') {
+    <div class="rr__acciones">
+      <a [routerLink]="['/socios', id, 'ficha']" class="boton boton--fantasma">Volver a la ficha</a>
+      @if (estado() !== 'duplicado') {
+        <button type="button" class="boton boton--primario" (click)="reintentar()">Intentar de nuevo</button>
+      }
+    </div>
+  }
+</section>

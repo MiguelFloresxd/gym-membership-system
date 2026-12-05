@@ -1,0 +1,121 @@
+.socios {
+ max-width: 1000px;
+ margin: 0 auto;
+ padding: 3rem 6vw;
+ display: flex;
+ flex-direction: column;
+ gap: 1.5rem;
+}
+
+.socios__encabezado {
+ display: flex;
+ align-items: flex-end;
+ justify-content: space-between;
+ gap: 1rem;
+ flex-wrap: wrap;
+}
+
+.socios__controles {
+ display: flex;
+ gap: 1rem;
+ flex-wrap: wrap;
+ justify-content: space-between;
+}
+
+.socios__buscador {
+ flex: 1 1 260px;
+ padding: 0.7rem 1rem;
+ border-radius: 4px;
+ border: 1px solid var(--borde-linea);
+ background: var(--color-surface);
+ color: var(--color-text);
+ font-family: inherit;
+ font-size: 0.95rem;
+}
+
+.socios__buscador:focus {
+ outline: none;
+ border-color: var(--color-accent);
+}
+
+.socios__pestanas {
+ display: flex;
+ gap: 0.5rem;
+}
+
+.pestana {
+ padding: 0.7rem 1.2rem;
+ border-radius: 4px;
+ border: 1px solid var(--borde-linea);
+ background: transparent;
+ color: var(--color-text-muted);
+ font-weight: 700;
+ font-size: 0.9rem;
+}
+
+.pestana--activa {
+ background: var(--color-surface-alt);
+ color: var(--color-text);
+ border-color: var(--color-text-muted);
+}
+
+.socios__error {
+ padding: 0.8rem 1rem;
+ border-radius: 4px;
+ border: 1px solid var(--color-ember);
+ color: var(--color-ember);
+}
+
+.socios__aviso {
+ padding: 2rem 0;
+ text-align: center;
+}
+
+.tabla {
+ width: 100%;
+ border-collapse: collapse;
+ background: var(--color-surface);
+ border: 1px solid var(--borde-linea);
+ border-radius: 4px;
+ overflow: hidden;
+}
+
+.tabla th,
+.tabla td {
+ padding: 0.8rem 1rem;
+ text-align: left;
+ border-bottom: 1px solid var(--borde-linea);
+ font-size: 0.92rem;
+}
+
+.tabla th {
+ color: var(--color-text-muted);
+ font-size: 0.78rem;
+ text-transform: uppercase;
+ letter-spacing: 0.06em;
+}
+
+.tabla tbody tr:last-child td {
+ border-bottom: none;
+}
+
+.tabla__acciones {
+ display: flex;
+ gap: 0.5rem;
+ justify-content: flex-end;
+}
+
+.tabla__acciones .boton {
+ padding: 0.45rem 0.9rem;
+ font-size: 0.82rem;
+}
+
+.boton--peligro {
+ background: transparent;
+ border-color: rgba(255, 90, 54, 0.4);
+ color: var(--color-ember);
+}
+
+.boton--peligro:hover {
+ border-color: var(--color-ember);
+}

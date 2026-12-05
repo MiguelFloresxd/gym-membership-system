@@ -1,0 +1,101 @@
+.rr {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2.5rem 6vw 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+
+.rr__volver {
+  align-self: flex-start;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.rr__socio {
+  margin-top: 0.25rem;
+  color: var(--color-text-muted);
+}
+
+.rr__visor {
+  --marco: #ffc04d;
+  position: relative;
+  width: min(560px, 100%);
+  aspect-ratio: 4 / 3;
+  border: 4px solid var(--marco);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  transition: border-color 0.2s;
+}
+
+.rr__visor[data-estado='completado'] {
+  --marco: var(--color-accent);
+}
+
+.rr__visor[data-estado='duplicado'],
+.rr__visor[data-estado='inconsistente'],
+.rr__visor[data-estado='error'],
+.rr__visor[data-estado='limite'] {
+  --marco: var(--color-ember);
+}
+
+/* Espejo, como en el kiosco. */
+.rr__visor video,
+.rr__visor canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.rr__flash {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 6rem;
+  font-weight: 900;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.rr__progreso {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.rr__punto {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--color-accent);
+}
+
+.rr__punto--lleno {
+  background: var(--color-accent);
+}
+
+.rr__principal {
+  color: var(--color-text);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.rr__secundario {
+  color: var(--color-text-muted);
+  min-height: 1.4em;
+}
+
+.rr__acciones {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}

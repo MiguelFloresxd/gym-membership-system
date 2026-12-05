@@ -1,0 +1,73 @@
+.ficha-medica{max-width:900px;margin:0 auto;padding:3rem 6vw;display:flex;flex-direction:column;gap:1.5rem}
+.ficha-medica__nav{display:flex;align-items:center;gap:.5rem}
+.ficha-medica__volver{font-size:.85rem;font-weight:700;color:var(--color-text-muted)}
+.ficha-medica__volver:hover{color:var(--color-accent)}
+.ficha-medica__nav-separador{color:var(--color-text-muted)}
+.ficha-medica__encabezado{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.ficha-medica__subtitulo{margin-top:.35rem;font-size:.95rem}
+.ficha-medica__insignia-wrap{text-align:right}
+.insignia-aptitud{display:inline-block;padding:.4rem .9rem;border-radius:999px;font-size:.85rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.insignia-aptitud--apto{background:rgba(198,255,61,.15);color:var(--color-accent);border:1px solid rgba(198,255,61,.4)}
+.insignia-aptitud--con_restricciones{background:rgba(255,180,54,.15);color:#ffb436;border:1px solid rgba(255,180,54,.4)}
+.insignia-aptitud--requiere_evaluacion{background:rgba(255,90,54,.15);color:var(--color-ember);border:1px solid rgba(255,90,54,.4)}
+.ficha-medica__aptitud-desc{display:block;margin-top:.25rem;color:var(--color-text-muted);font-size:.78rem;max-width:260px}
+
+/* Tarjeta de Protocolo */
+.protocolo{display:flex;gap:1.25rem;padding:1.5rem;background:rgba(255,90,54,.08);border:1px solid rgba(255,90,54,.3);border-radius:8px}
+.protocolo__icono{font-size:2rem;line-height:1}
+.protocolo__cuerpo{flex:1;display:flex;flex-direction:column;gap:.75rem}
+.protocolo__resumen{font-size:.9rem}
+.protocolo__datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;padding:1rem;background:var(--color-surface);border-radius:6px;border:1px solid var(--borde-linea)}
+.protocolo__item{display:flex;flex-direction:column;gap:.2rem}
+.protocolo__item span{font-size:.75rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.05em}
+.protocolo__item strong{font-size:.95rem}
+.protocolo__item--alerta strong{color:#ffb436}
+.protocolo__tel{display:inline-block;margin-top:.35rem;font-size:.85rem;font-weight:700;color:var(--color-accent)}
+.protocolo__tel:hover{text-decoration:underline}
+.protocolo__pasos{display:flex;flex-direction:column;gap:.35rem;font-size:.85rem}
+.protocolo__pasos span{font-weight:700;color:var(--color-text)}
+.protocolo__pasos ol{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.2rem;color:var(--color-text-muted)}
+
+/* Tarjeta Formulario */
+.ficha-medica__tarjeta{display:flex;flex-direction:column;gap:1.25rem;padding:2rem;background:var(--color-surface);border:1px solid var(--borde-linea);border-radius:6px}
+.ficha-medica__nota{font-size:.85rem;color:var(--color-text-muted);margin-top:-.5rem}
+.ficha-medica__seccion{font-size:1rem;color:var(--color-accent);padding-top:.5rem;border-top:1px solid var(--borde-linea)}
+
+/* Cuestionario PAR-Q */
+.cuestionario{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:.85rem}
+.cuestionario__item{display:flex;align-items:flex-start;gap:.85rem;padding:.9rem 1.1rem;background:var(--color-surface-alt);border:1px solid var(--borde-linea);border-radius:6px;cursor:pointer;transition:border-color .2s ease}
+.cuestionario__item:hover{border-color:rgba(243,244,239,.3)}
+.cuestionario__item input[type="checkbox"]{width:1.2rem;height:1.2rem;margin-top:.15rem;accent-color:var(--color-ember);cursor:pointer}
+.cuestionario__texto{display:flex;flex-direction:column;gap:.2rem}
+.cuestionario__texto strong{font-size:.88rem;line-height:1.35;color:var(--color-text)}
+.cuestionario__texto small{font-size:.78rem;color:var(--color-text-muted)}
+.cuestionario__item--activo{background:rgba(255,90,54,.08);border-color:rgba(255,90,54,.4)}
+.cuestionario__item--activo strong{color:#ffb436}
+
+/* Panel de Diagnóstico Automático */
+.diagnostico-caja{display:flex;flex-direction:column;gap:.5rem;padding:1.25rem 1.5rem;border-radius:8px}
+.diagnostico-caja__header{display:flex;align-items:center;gap:.75rem}
+.diagnostico-caja__icono{font-size:1.6rem;line-height:1}
+.diagnostico-caja__sub{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-muted)}
+.diagnostico-caja__titulo{font-size:1.2rem;font-weight:800}
+.diagnostico-caja__motivo{font-size:.88rem;line-height:1.4;margin:0}
+.diagnostico-caja--verde{background:rgba(198,255,61,.08);border:1px solid rgba(198,255,61,.4);color:var(--color-text)}
+.diagnostico-caja--verde .diagnostico-caja__titulo{color:var(--color-accent)}
+.diagnostico-caja--ambar{background:rgba(255,180,54,.08);border:1px solid rgba(255,180,54,.4);color:var(--color-text)}
+.diagnostico-caja--ambar .diagnostico-caja__titulo{color:#ffb436}
+.diagnostico-caja--rojo{background:rgba(255,90,54,.1);border:1px solid rgba(255,90,54,.45);color:var(--color-text)}
+.diagnostico-caja--rojo .diagnostico-caja__titulo{color:var(--color-ember)}
+
+/* Campos */
+.ficha-medica__fila{display:flex;gap:1rem;flex-wrap:wrap}
+.ficha-medica__fila .campo{flex:1 1 200px}
+.campo{display:flex;flex-direction:column;gap:.35rem}
+.campo span{font-size:.85rem;color:var(--color-text-muted);font-weight:600}
+.campo input,.campo select,.campo textarea{padding:.7rem 1rem;border-radius:4px;border:1px solid var(--borde-linea);background:var(--color-surface-alt);color:var(--color-text);font-family:inherit;font-size:.95rem;color-scheme:dark}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:none;border-color:var(--color-accent)}
+.campo__error{color:var(--color-ember);font-size:.8rem}
+.ficha-medica__acciones{display:flex;justify-content:flex-end;margin-top:.5rem}
+.ficha-medica__alerta{padding:.8rem 1rem;border-radius:4px;font-size:.9rem}
+.ficha-medica__alerta--error{border:1px solid var(--color-ember);color:var(--color-ember);background:rgba(255,90,54,.08)}
+.ficha-medica__alerta--exito{border:1px solid var(--color-accent);color:var(--color-accent);background:rgba(198,255,61,.08)}
+.ficha-medica__aviso{padding:2rem 0;text-align:center}

@@ -1,0 +1,92 @@
+<section class="socios">
+ <header class="socios__encabezado">
+  <div>
+   <h1>Socios</h1>
+   <p>Alta, búsqueda y papelera del gimnasio.</p>
+  </div>
+  <a routerLink="/socios/nuevo" class="boton boton--primario">Nuevo socio</a>
+ </header>
+
+ <div class="socios__controles">
+  <input
+   type="search"
+   class="socios__buscador"
+   [formControl]="buscador"
+   placeholder="Buscar por DNI o nombre…"
+  />
+
+  <div class="socios__pestanas">
+   <button
+    type="button"
+    class="pestana"
+    [class.pestana--activa]="!verPapelera()"
+    (click)="cambiarVista(false)"
+   >
+    Activos
+   </button>
+   <button
+    type="button"
+    class="pestana"
+    [class.pestana--activa]="verPapelera()"
+    (click)="cambiarVista(true)"
+   >
+    Papelera
+   </button>
+  </div>
+ </div>
+
+ @if (errorMensaje()) {
+  <p class="socios__error">{{ errorMensaje() }}</p>
+ }
+
+ @if (cargando()) {
+  <p class="socios__aviso">Cargando…</p>
+ } @else if (socios().length === 0) {
+  <p class="socios__aviso">
+   @if (buscador.value) {
+    No hay socios que coincidan con «{{ buscador.value }}».
+   } @else if (verPapelera()) {
+    La papelera está vacía.
+   } @else {
+    Todavía no hay socios registrados.
+   }
+  </p>
+ } @else {
+  <table class="tabla">
+   <thead>
+    <tr>
+     <th>DNI</th>
+     <th>Nombre</th>
+     <th>Teléfono</th>
+     <th>Registrado</th>
+     <th></th>
+    </tr>
+   </thead>
+   <tbody>
+    @for (socio of socios(); track socio.id) {
+     <tr>
+      <td>{{ socio.dni }}</td>
+      <td>{{ socio.nombreCompleto }}</td>
+      <td>{{ socio.telefono ?? '—' }}</td>
+      <td>{{ fechaCorta(socio.creadoEn) }}</td>
+      <td class="tabla__acciones">
+       @if (socio.enPapelera) {
+        <button type="button" class="boton boton--fantasma" (click)="restaurar(socio)">
+         Restaurar
+        </button>
+       } @else {
+        <a [routerLink]="['/socios', socio.id, 'ficha']" class="boton boton--fantasma">Ficha</a>
+        <a [routerLink]="['/socios', socio.id, 'membresias']" class="boton boton--fantasma">Membresías</a>
+        <a [routerLink]="['/socios', socio.id, 'ficha-medica']" class="boton boton--fantasma">Ficha médica</a>
+        <a [routerLink]="['/socios', socio.id]" class="boton boton--fantasma">Editar</a>
+        <button type="button" class="boton boton--peligro" (click)="eliminar(socio)">
+         Eliminar
+        </button>
+       }
+      </td>
+     </tr>
+    }
+   </tbody>
+  </table>
+ }
+</section>

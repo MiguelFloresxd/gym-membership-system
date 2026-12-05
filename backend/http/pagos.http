@@ -1,0 +1,129 @@
+# Pruebas de pagos con la extensión REST Client de VS Code.
+# Primero la 0 (login): las demás toman el token de su respuesta.
+# Los resultados descritos suponen la base recién creada con
+# gymfit360-postgres.sql y las pruebas ejecutadas en orden.
+
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+
+### 0. Iniciar sesión
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gymfit.com",
+  "password": "Admin123!"
+}
+
+### 1. GET: la membresía de Carlos, con totalPagado y saldoPendiente -> 200
+# Precio 75, pagó 40: saldo 35.
+GET {{baseUrl}}/membresias/3
+Authorization: Bearer {{token}}
+
+### 2. GET: los pagos de esa membresía -> 200
+GET {{baseUrl}}/membresias/3/pagos
+Authorization: Bearer {{token}}
+
+### 3. GET: pagos de una membresía que no existe -> 404
+GET {{baseUrl}}/membresias/99/pagos
+Authorization: Bearer {{token}}
+
+### 4. POST: pagar 20 con Yape -> 201 + Location
+POST {{baseUrl}}/membresias/3/pagos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "monto": 20,
+  "metodo": "yape"
+}
+
+### 5. POST: pagar solo con el monto (efectivo, hoy) -> 201
+POST {{baseUrl}}/membresias/3/pagos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "monto": 15
+}
+
+### 6. GET: la membresía ya no debe nada -> 200 (saldoPendiente 0)
+GET {{baseUrl}}/membresias/3
+Authorization: Bearer {{token}}
+
+### 7. POST: pagar de más -> 201 (queda saldo a favor: saldoPendiente -10)
+# @name pagoDeMas
+POST {{baseUrl}}/membresias/3/pagos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "monto": 10
+}
+
+### 8. POST con monto 0 -> 400
+POST {{baseUrl}}/membresias/3/pagos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "monto": 0
+}
+
+### 9. POST con el monto como texto -> 400
+POST {{baseUrl}}/membresias/3/pagos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "monto": "50"
+}
+
+### 10. POST con un método que no existe -> 400
+POST {{baseUrl}}/membresias/3/pagos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "monto": 10,
+  "metodo": "cheque"
+}
+
+### 11. POST con fecha futura -> 400
+POST {{baseUrl}}/membresias/3/pagos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "monto": 10,
+  "fechaPago": "2099-01-01"
+}
+
+### 12. POST a una membresía congelada (la de Ana) -> 201
+# Congelar pausa los días, no la deuda.
+POST {{baseUrl}}/membresias/4/pagos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "monto": 100,
+  "metodo": "tarjeta"
+}
+
+### 13. DELETE: borrar el pago de más (el de la prueba 7) -> 204
+# El id se toma de la respuesta de la prueba 7 (@name pagoDeMas): así la
+# prueba no depende de cuántos pagos traiga el script de datos de ejemplo.
+# Ejecutarla dos veces seguidas: la segunda responde 404, porque el pago
+# ya no existe. Compárese con socios, donde la segunda responde 409
+# ("ya está en la papelera"): allí la fila sigue existiendo.
+DELETE {{baseUrl}}/pagos/{{pagoDeMas.response.body.id}}
+Authorization: Bearer {{token}}
+
+### 14. GET: el saldo vuelve a 0 -> 200
+GET {{baseUrl}}/membresias/3
+Authorization: Bearer {{token}}
+
+### 15. GET: el listado general también trae los saldos -> 200
+GET {{baseUrl}}/membresias
+Authorization: Bearer {{token}}

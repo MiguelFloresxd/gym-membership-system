@@ -1,0 +1,141 @@
+# Pruebas de membresías con la extensión REST Client de VS Code.
+# Primero la 0 (login): las demás toman el token de su respuesta.
+# Los resultados descritos suponen la base recién creada (con sus cuatro
+# membresías de ejemplo) y las pruebas ejecutadas en orden.
+
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+
+### 0. Iniciar sesión
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gymfit.com",
+  "password": "Admin123!"
+}
+
+### 1. GET: todas las membresías, con su estado calculado -> 200
+GET {{baseUrl}}/membresias
+Authorization: Bearer {{token}}
+
+### 2. GET: solo las que están por vencer -> 200
+GET {{baseUrl}}/membresias?estado=por-vencer
+Authorization: Bearer {{token}}
+
+### 3. GET con un estado que no existe -> 400
+GET {{baseUrl}}/membresias?estado=caducada
+Authorization: Bearer {{token}}
+
+### 4. GET una membresía por id -> 200
+GET {{baseUrl}}/membresias/2
+Authorization: Bearer {{token}}
+
+### 5. GET: historial de un socio (Lucía), la más reciente primero -> 200
+GET {{baseUrl}}/socios/1/membresias
+Authorization: Bearer {{token}}
+
+### 6. GET: historial de un socio que no existe -> 404
+GET {{baseUrl}}/socios/99/membresias
+Authorization: Bearer {{token}}
+
+### 7. POST: contratar solo con el plan -> 201 + Location
+# Sin fechaInicio empieza hoy; sin precioAcordado cobra el precio del plan.
+POST {{baseUrl}}/socios/2/membresias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "tipoMembresiaId": 1
+}
+
+### 8. POST: contratar con fecha y descuento -> 201
+# 1 mes desde el 1 de noviembre termina el 30 de noviembre.
+POST {{baseUrl}}/socios/1/membresias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "tipoMembresiaId": 2,
+  "fechaInicio": "2026-11-01",
+  "precioAcordado": 100
+}
+
+### 9. POST con un plan que no existe -> 400
+POST {{baseUrl}}/socios/1/membresias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "tipoMembresiaId": 99
+}
+
+### 10. POST con una fecha que no existe -> 400
+POST {{baseUrl}}/socios/1/membresias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "tipoMembresiaId": 1,
+  "fechaInicio": "2026-02-30"
+}
+
+### 11. POST intentando elegir la fecha de fin -> 400
+# La fecha de fin la calcula el servidor a partir de los meses del plan.
+POST {{baseUrl}}/socios/1/membresias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "tipoMembresiaId": 1,
+  "fechaFin": "2027-12-31"
+}
+
+### 12. PATCH: desactivar el plan VIP (preparación de la 13) -> 200
+PATCH {{baseUrl}}/tipos-membresia/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "activo": false
+}
+
+### 13. POST con un plan desactivado -> 409
+POST {{baseUrl}}/socios/1/membresias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "tipoMembresiaId": 3
+}
+
+### 14. PATCH: volver a activar el plan VIP -> 200
+PATCH {{baseUrl}}/tipos-membresia/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "activo": true
+}
+
+### 15. POST: congelar la membresía vigente de Lucía -> 200
+POST {{baseUrl}}/membresias/2/congelar
+Authorization: Bearer {{token}}
+
+### 16. POST: congelarla otra vez -> 409
+POST {{baseUrl}}/membresias/2/congelar
+Authorization: Bearer {{token}}
+
+### 17. POST: descongelarla el mismo día -> 200 (la fecha de fin no cambia)
+POST {{baseUrl}}/membresias/2/descongelar
+Authorization: Bearer {{token}}
+
+### 18. POST: congelar una membresía vencida -> 409
+POST {{baseUrl}}/membresias/1/congelar
+Authorization: Bearer {{token}}
+
+### 19. POST: descongelar la de Ana, congelada hace 4 días -> 200
+# Su fecha de fin se corre 4 días hacia adelante.
+POST {{baseUrl}}/membresias/4/descongelar
+Authorization: Bearer {{token}}

@@ -1,0 +1,115 @@
+.editor {
+ max-width: 640px;
+ margin: 0 auto;
+ padding: 3rem 6vw;
+}
+
+.editor__tarjeta {
+ display: flex;
+ flex-direction: column;
+ gap: 1rem;
+ padding: 2rem;
+ background: var(--color-surface);
+ border: 1px solid var(--borde-linea);
+ border-radius: 6px;
+}
+
+.editor__subtitulo {
+ margin-top: -0.5rem;
+}
+
+.editor__fila {
+ display: flex;
+ gap: 1rem;
+ flex-wrap: wrap;
+}
+
+.editor__fila .campo {
+ flex: 1 1 200px;
+}
+
+.campo {
+ display: flex;
+ flex-direction: column;
+ gap: 0.35rem;
+}
+
+.campo span {
+ font-size: 0.85rem;
+ color: var(--color-text-muted);
+ font-weight: 600;
+}
+
+.campo input,
+.campo textarea {
+ padding: 0.7rem 1rem;
+ border-radius: 4px;
+ border: 1px solid var(--borde-linea);
+ background: var(--color-surface-alt);
+ color: var(--color-text);
+ font-family: inherit;
+ font-size: 0.95rem;
+ resize: vertical;
+}
+
+.campo input:focus,
+.campo textarea:focus {
+ outline: none;
+ border-color: var(--color-accent);
+}
+
+.campo__error {
+ color: var(--color-ember);
+ font-size: 0.8rem;
+}
+
+.editor__error {
+ padding: 0.8rem 1rem;
+ border-radius: 4px;
+ border: 1px solid var(--color-ember);
+ color: var(--color-ember);
+}
+
+.editor__aviso {
+ font-size: 0.9rem;
+}
+
+.editor__acciones {
+ display: flex;
+ justify-content: flex-end;
+ gap: 0.75rem;
+ margin-top: 0.5rem;
+}
+
+/* DNI + botón Buscar en la misma línea. */
+.dni {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.dni input {
+  flex: 1;
+  min-width: 0;
+}
+
+.dni__aviso {
+  font-size: 0.82rem;
+}
+
+.dni__aviso a {
+  margin-left: 0.35rem;
+  color: inherit;
+  font-weight: 700;
+}
+
+.dni__aviso--ok {
+  color: var(--color-accent);
+}
+
+.dni__aviso--aviso {
+  color: #ffc04d;
+}
+
+.dni__aviso--error {
+  color: var(--color-ember);
+}

@@ -1,0 +1,91 @@
+<section class="editor">
+  <form class="editor__tarjeta" [formGroup]="formulario" (ngSubmit)="guardar()">
+    <h1>{{ esEdicion() ? 'Editar usuario' : 'Nuevo usuario' }}</h1>
+    <p class="editor__subtitulo">
+      {{ esEdicion() ? 'Nombre, email y rol. La contraseña se cambia abajo.' : 'Podrá iniciar sesión apenas lo guardes.' }}
+    </p>
+
+    @if (cargando()) {
+      <p class="editor__aviso">Cargando usuario…</p>
+    }
+
+    <label class="campo">
+      <span>Nombre *</span>
+      <input type="text" formControlName="nombre" placeholder="Rosa Ticona" />
+      @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+        <small class="campo__error">El nombre es obligatorio (máximo 80 caracteres).</small>
+      }
+    </label>
+
+    <label class="campo">
+      <span>Email (con él inicia sesión) *</span>
+      <input type="email" formControlName="email" placeholder="rosa@gymfit.com" />
+      @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
+        <small class="campo__error">Escribe un email válido.</small>
+      }
+    </label>
+
+    <fieldset class="campo campo--roles">
+      <span>Rol *</span>
+      <div class="opciones">
+        @for (opcion of opcionesRol; track opcion.valor) {
+          <label class="opcion">
+            <input type="radio" formControlName="rol" [value]="opcion.valor" />
+            <span class="rol" [class]="'rol rol--' + opcion.valor">{{ opcion.texto }}</span>
+          </label>
+        }
+      </div>
+      <small class="campo__ayuda">
+        {{ formulario.controls.rol.value === 'admin'
+          ? 'Todo el sistema, incluidos planes, reportes y usuarios.'
+          : 'Socios, membresías, cobrar pagos y abrir el check-in.' }}
+      </small>
+    </fieldset>
+
+    @if (!esEdicion()) {
+      <label class="campo">
+        <span>Contraseña *</span>
+        <input type="password" formControlName="password" autocomplete="new-password" />
+        @if (formulario.controls.password.touched && formulario.controls.password.invalid) {
+          <small class="campo__error">Al menos {{ minimo }} caracteres.</small>
+        }
+      </label>
+    }
+
+    @if (errorMensaje()) {
+      <p class="editor__error">{{ errorMensaje() }}</p>
+    }
+
+    <div class="editor__acciones">
+      <a routerLink="/usuarios" class="boton boton--fantasma">Cancelar</a>
+      <button type="submit" class="boton boton--primario" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+
+  @if (esEdicion()) {
+    <form class="editor__tarjeta" [formGroup]="formPassword" (ngSubmit)="cambiarPassword()">
+      <h2>Cambiar contraseña</h2>
+      <p class="editor__subtitulo">Por ejemplo, si la olvidó. La anterior deja de servir en el acto.</p>
+
+      <label class="campo">
+        <span>Contraseña nueva</span>
+        <input type="password" formControlName="password" autocomplete="new-password" />
+        @if (formPassword.controls.password.touched && formPassword.controls.password.invalid) {
+          <small class="campo__error">Al menos {{ minimo }} caracteres.</small>
+        }
+      </label>
+
+      @if (avisoPassword(); as aviso) {
+        <p [class]="aviso.ok ? 'editor__ok' : 'editor__error'">{{ aviso.texto }}</p>
+      }
+
+      <div class="editor__acciones">
+        <button type="submit" class="boton boton--fantasma" [disabled]="cambiandoPassword()">
+          {{ cambiandoPassword() ? 'Cambiando…' : 'Cambiar contraseña' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

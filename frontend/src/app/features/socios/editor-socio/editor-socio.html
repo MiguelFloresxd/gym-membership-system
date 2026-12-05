@@ -1,0 +1,80 @@
+<section class="editor">
+ <form class="editor__tarjeta" [formGroup]="formulario" (ngSubmit)="guardar()">
+  <h1>{{ esEdicion() ? 'Editar socio' : 'Nuevo socio' }}</h1>
+  
+  <p class="editor__subtitulo">
+   {{ esEdicion() ? 'Se enviarán solo los campos que cambien.' : 'Los campos con * son obligatorios.' }}
+  </p>
+
+  @if (cargando()) {
+   <p class="editor__aviso">Cargando socio…</p>
+  }
+
+  <label class="campo">
+    <span>DNI *</span>
+    <div class="dni">
+      <input type="text" formControlName="dni" placeholder="45871236" (keydown.enter)="alPresionarEnterEnDni($event)" />
+      @if (!esEdicion()) {
+        <button type="button" class="boton boton--fantasma" (click)="buscarDni()" [disabled]="consultandoDni()">
+          {{ consultandoDni() ? 'Buscando…' : 'Buscar' }}
+        </button>
+      }
+    </div>
+    @if (formulario.controls.dni.touched && formulario.controls.dni.invalid) {
+      <small class="campo__error">El DNI es obligatorio (máximo 20 caracteres).</small>
+    }
+    @if (avisoDni(); as aviso) {
+      <small class="dni__aviso dni__aviso--{{ aviso.tipo }}">
+        {{ aviso.texto }}
+        @if (aviso.socioId) {
+          <a [routerLink]="['/socios', aviso.socioId, 'ficha']">Ver su ficha</a>
+        }
+      </small>
+    }
+  </label>
+
+  <label class="campo">
+   <span>Nombre *</span>
+   <input type="text" formControlName="nombre" placeholder="Lucía" />
+   @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+    <small class="campo__error">El nombre es obligatorio.</small>
+   }
+  </label>
+
+  <div class="editor__fila">
+   <label class="campo">
+    <span>Apellido paterno *</span>
+    <input type="text" formControlName="paterno" placeholder="Mamani" />
+    @if (formulario.controls.paterno.touched && formulario.controls.paterno.invalid) {
+     <small class="campo__error">El apellido paterno es obligatorio.</small>
+    }
+   </label>
+
+   <label class="campo">
+    <span>Apellido materno</span>
+    <input type="text" formControlName="materno" placeholder="Quispe" />
+   </label>
+  </div>
+
+  <label class="campo">
+   <span>Teléfono</span>
+   <input type="tel" formControlName="telefono" placeholder="952111222" />
+  </label>
+
+  <label class="campo">
+   <span>Observaciones</span>
+   <textarea formControlName="observaciones" rows="3" placeholder="Opcional"></textarea>
+  </label>
+
+  @if (errorMensaje()) {
+   <p class="editor__error">{{ errorMensaje() }}</p>
+  }
+
+  <div class="editor__acciones">
+   <a routerLink="/socios" class="boton boton--fantasma">Cancelar</a>
+   <button type="submit" class="boton boton--primario" [disabled]="guardando()">
+    {{ guardando() ? 'Guardando…' : 'Guardar' }}
+   </button>
+  </div>
+ </form>
+</section>

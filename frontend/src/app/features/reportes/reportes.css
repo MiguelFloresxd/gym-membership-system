@@ -1,0 +1,566 @@
+/* Colores de cada estado. Los usan el gráfico circular y su leyenda, y
+   son los mismos de las etiquetas .estado-membresia (styles.css). */
+:host {
+  --estado-vigente: var(--color-accent);
+  --estado-por-vencer: #ffc04d;
+  --estado-vencida: var(--color-ember);
+  --estado-congelada: #7cc7ff;
+  --estado-sin-membresia: #5c636b;
+}
+
+.reportes {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 6vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.reportes__encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.reportes__error {
+  padding: 0.8rem 1rem;
+  border-radius: 4px;
+  border: 1px solid var(--color-ember);
+  color: var(--color-ember);
+}
+
+.reportes__aviso {
+  padding: 2rem 0;
+  text-align: center;
+}
+
+/* ---------- pestañas (mismo aspecto que en Membresías) ---------- */
+.pestanas {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pestana {
+  padding: 0.7rem 1.2rem;
+  border-radius: 4px;
+  border: 1px solid var(--borde-linea);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.pestana--activa {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  border-color: var(--color-text-muted);
+}
+
+/* ---------- cifras grandes ---------- */
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.cifra {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1.2rem 1.4rem;
+  background: var(--color-surface);
+  border: 1px solid var(--borde-linea);
+  border-radius: 6px;
+}
+
+.cifra span {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cifra strong {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cifra small {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.cifra--alerta strong {
+  color: #ffc04d;
+}
+
+/* ---------- tarjetas ---------- */
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.4rem;
+  background: var(--color-surface);
+  border: 1px solid var(--borde-linea);
+  border-radius: 6px;
+  min-width: 0;
+}
+
+.tarjeta__cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.tarjeta__cabeza h2 {
+  font-size: 1.05rem;
+}
+
+.tarjeta__enlace,
+.tarjeta__ayuda {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.tarjeta__enlace:hover {
+  color: var(--color-accent);
+}
+
+.tarjeta__nota {
+  font-size: 0.82rem;
+}
+
+/* ---------- selector 6 / 12 meses ---------- */
+.selector {
+  display: flex;
+  border: 1px solid var(--borde-linea);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.selector button {
+  padding: 0.35rem 0.8rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.selector .selector--activo {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+/* ---------- gráfico de barras (solo CSS) ----------
+   Cada columna es una caja flex de alto fijo. La barra recibe su altura en
+   % desde el componente ([style.height.%]): 100 % = el valor más alto. */
+.barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  height: 220px;
+  padding-top: 0.5rem;
+  border-bottom: 1px solid var(--borde-linea);
+}
+
+.barras__columna {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.3rem;
+  position: relative;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.barras__barra {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: var(--color-text-muted);
+  opacity: 0.55;
+  transition: height 0.4s ease;
+}
+
+.barras__barra--actual {
+  background: var(--color-accent);
+  opacity: 1;
+}
+
+.barras__valor {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.barras__etiqueta {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  position: absolute;
+  bottom: -1.4rem;
+}
+
+.barras {
+  margin-bottom: 1.4rem; /* espacio para las etiquetas que cuelgan debajo */
+}
+
+/* Ingresos por día: barras finas y clicables */
+.barras--dias {
+  gap: 3px;
+  height: 180px;
+}
+
+.barras--dias .barras__columna {
+  cursor: pointer;
+}
+
+.barras--dias .barras__barra {
+  background: var(--color-accent);
+  opacity: 0.75;
+}
+
+.barras--dias .barras__columna:hover .barras__barra {
+  opacity: 1;
+}
+
+.barras--dias .barras__valor {
+  font-size: 0.62rem;
+}
+
+.barras--dias .barras__etiqueta {
+  font-size: 0.62rem;
+}
+
+.barras__rechazo {
+  position: absolute;
+  bottom: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-ember);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+.barras--horas {
+  gap: 3px;
+  height: 160px;
+}
+
+.barras--horas .barras__barra {
+  background: var(--color-accent);
+  opacity: 0.75;
+}
+
+.barras--horas .barras__etiqueta {
+  font-size: 0.62rem;
+}
+
+/* ---------- gráfico circular (degradado cónico) ---------- */
+.estados {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.circulo {
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* El agujero del centro: un círculo del color de la tarjeta encima. */
+.circulo__centro {
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.circulo__centro strong {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.circulo__centro span {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.leyenda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+  min-width: 160px;
+}
+
+.leyenda li {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.leyenda i {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+/* ---------- mapa de calor por día de la semana ---------- */
+.semana {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+}
+
+.semana__dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.semana__cuadro {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: var(--color-accent);
+  color: var(--color-accent-contraste);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+/* ---------- filtros ---------- */
+.filtros {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.filtros label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.filtros input {
+  padding: 0.65rem 0.8rem;
+  border-radius: 4px;
+  border: 1px solid var(--borde-linea);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  color-scheme: dark;
+}
+
+.filtros__atajos {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.filtros__atajos button {
+  padding: 0.65rem 0.7rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.filtros__atajos button:hover {
+  color: var(--color-accent);
+}
+
+.filtros__exportar {
+  margin-left: auto;
+}
+
+.filtros .boton {
+  padding: 0.65rem 1.2rem;
+}
+
+/* ---------- chips de resumen ---------- */
+.chips {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.chip--ok {
+  color: var(--color-accent);
+}
+
+.chip--mal {
+  color: var(--color-ember);
+}
+
+/* ---------- tabla (mismo aspecto que en Membresías) ---------- */
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border: 1px solid var(--borde-linea);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--borde-linea);
+  font-size: 0.92rem;
+  vertical-align: top;
+}
+
+.tabla th {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla td small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  margin-top: 0.2rem;
+}
+
+.tabla__hora {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.tabla__socio:hover {
+  color: var(--color-accent);
+}
+
+.resultado {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.resultado--mal {
+  color: var(--color-ember);
+}
+
+/* ---------- ventas por usuario ---------- */
+.desplazable {
+  overflow-x: auto;
+}
+
+.desplazable .tabla {
+  min-width: 560px;
+}
+
+.vendedores {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.vendedores li {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) 1fr auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.vendedores__nombre small {
+  color: var(--color-text-muted);
+}
+
+.vendedores__pista {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--color-surface-alt);
+  overflow: hidden;
+}
+
+.vendedores__barra {
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.4s ease;
+}
+
+.vendedores__cifra {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.filtros select {
+  padding: 0.65rem 0.8rem;
+  border-radius: 4px;
+  border: 1px solid var(--borde-linea);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+/* Con muchas barras en una pantalla angosta los números se pisan: se
+   ocultan (siguen en el title de cada barra). */
+@media (max-width: 900px) {
+  .barras--muchas .barras__valor,
+  .barras--dias .barras__valor {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .filtros__exportar {
+    margin-left: 0;
+  }
+}

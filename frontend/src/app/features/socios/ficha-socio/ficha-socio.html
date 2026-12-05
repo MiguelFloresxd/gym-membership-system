@@ -1,0 +1,155 @@
+<section class="fs">
+  <a routerLink="/socios" class="fs__volver">← Socios</a>
+
+  @if (cargando()) {
+    <p class="fs__aviso">Cargando ficha…</p>
+  } @else if (errorMensaje()) {
+    <p class="fs__error">{{ errorMensaje() }}</p>
+  } @else if (ficha(); as f) {
+    <!-- ============ Datos del socio ============ -->
+    <header class="fs__cabeza">
+      <!-- La foto es el recorte de la última muestra del registro facial. -->
+      @if (f.foto) {
+        <img class="fs__foto" [src]="f.foto" alt="Rostro registrado de {{ f.socio.nombreCompleto }}" />
+      }
+      <div class="fs__identidad">
+        <h1>{{ f.socio.nombreCompleto }}</h1>
+        <p class="fs__datos">
+          DNI {{ f.socio.dni }}
+          @if (f.socio.telefono) { · Tel. {{ f.socio.telefono }} }
+          · Socio desde {{ fechaCorta(f.socio.creadoEn) }}
+        </p>
+        @if (f.socio.observaciones) {
+          <p class="fs__nota">{{ f.socio.observaciones }}</p>
+        }
+        @if (f.socio.enPapelera) {
+          <p class="fs__error">Este socio está en la papelera.</p>
+        }
+      </div>
+      <div class="fs__acciones">
+        <a [routerLink]="['/socios', f.socio.id]" class="boton boton--fantasma">Editar</a>
+        <a [routerLink]="['/socios', f.socio.id, 'membresias']" class="boton boton--primario">Membresías</a>
+      </div>
+    </header>
+
+    <div class="fs__tarjetas">
+      <!-- ============ Membresía actual ============ -->
+      <article class="tarjeta tarjeta--ancha">
+        <h2>Membresía actual</h2>
+        @if (f.membresiaActual; as m) {
+          <p class="tarjeta__grande">{{ m.planNombre }}</p>
+          <p>
+            <span class="estado-membresia estado-membresia--{{ m.estado }}">{{ etiquetaEstado(m.estado) }}</span>
+            <span class="tarjeta__detalle">{{ detalleEstado(m) }}</span>
+          </p>
+          <p class="tarjeta__detalle">
+            Del {{ fechaCorta(m.fechaInicio) }} al {{ fechaCorta(m.fechaFin) }} · {{ textoSaldo(m.saldoPendiente) }}
+          </p>
+          <a [routerLink]="['/membresias', m.id]" class="tarjeta__enlace">Ver pagos →</a>
+        } @else {
+          <p class="tarjeta__grande tarjeta__grande--apagado">Sin membresía</p>
+          <p class="tarjeta__detalle">Nunca contrató un plan: el check-in le negará la entrada.</p>
+          <a [routerLink]="['/socios', f.socio.id, 'membresias']" class="tarjeta__enlace">Contratar →</a>
+        }
+      </article>
+
+      <!-- ============ Deuda ============ -->
+      <article class="tarjeta">
+        <h2>Por cobrar</h2>
+        <p class="tarjeta__grande" [class.tarjeta__grande--deuda]="f.porCobrar > 0">{{ precioSoles(f.porCobrar) }}</p>
+        <p class="tarjeta__detalle">
+          {{ f.cantidadMembresias }} {{ f.cantidadMembresias === 1 ? 'membresía' : 'membresías' }} en total
+        </p>
+      </article>
+
+      <!-- ============ Rostro ============ -->
+      <article class="tarjeta">
+        <h2>Rostro</h2>
+        @if (f.tieneRostro) {
+          <p class="tarjeta__grande">Registrado</p>
+          <p class="tarjeta__detalle">Puede marcar en el kiosco sin su DNI.</p>
+        } @else {
+          <p class="tarjeta__grande tarjeta__grande--apagado">Sin registrar</p>
+          <p class="tarjeta__detalle">Marca solo con su DNI.</p>
+        }
+        @if (!f.socio.enPapelera) {
+          <div class="tarjeta__botones">
+            <a [routerLink]="['/socios', f.socio.id, 'rostro']" class="tarjeta__enlace">
+              {{ f.tieneRostro ? 'Volver a registrar →' : 'Registrar rostro →' }}
+            </a>
+            @if (f.tieneRostro) {
+              <button type="button" class="tarjeta__borrar" (click)="borrarRostro(f)" [disabled]="borrando()">
+                {{ borrando() ? 'Borrando…' : 'Borrar rostro' }}
+              </button>
+            }
+          </div>
+        }
+        @if (errorRostro()) {
+          <p class="fs__error">{{ errorRostro() }}</p>
+        }
+      </article>
+
+      <!-- ============ Asistencia ============ -->
+      <article class="tarjeta">
+        <h2>Asistencia</h2>
+        <p class="tarjeta__grande">{{ f.asistencia.ultimos30Dias }}</p>
+        <p class="tarjeta__detalle">ingresos en los últimos 30 días</p>
+        <p class="tarjeta__detalle">Último: {{ ultimoIngreso(f) }}</p>
+      </article>
+    </div>
+
+    <!-- ============ Historial de ingresos ============ -->
+    <article class="tarjeta">
+      <h2>Últimos ingresos</h2>
+      @if (f.ingresos.length === 0) {
+        <p class="tarjeta__detalle">Todavía no marcó en el check-in.</p>
+      } @else {
+        <div class="desplazable">
+          <table class="tabla">
+            <thead>
+              <tr><th>Fecha</th><th>Hora</th><th>Resultado</th><th>Motivo</th></tr>
+            </thead>
+            <tbody>
+              @for (i of f.ingresos; track $index) {
+                <tr>
+                  <td>{{ fechaCorta(i.fecha) }}</td>
+                  <td>{{ i.hora }}</td>
+                  <td><span class="resultado resultado--{{ i.resultado }}">{{ i.resultado === 'permitido' ? 'Permitido' : 'Denegado' }}</span></td>
+                  <td>{{ etiquetaMotivo(i.motivo) || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+
+    <!-- ============ Estación de ejercicio ============ -->
+    <article class="tarjeta">
+      <h2>Estación de ejercicio</h2>
+      @if (f.ejercicios.length === 0) {
+        <p class="tarjeta__detalle">Todavía no entrenó en la estación (o lo hizo sin entrar con su rostro o DNI).</p>
+      } @else {
+        <div class="desplazable">
+          <table class="tabla">
+            <thead>
+              <tr><th>Fecha</th><th>Hora</th><th>Series</th><th>Repeticiones</th><th>Con buena técnica</th><th>Duración</th></tr>
+            </thead>
+            <tbody>
+              @for (s of f.ejercicios; track s.id) {
+                <tr>
+                  <td>{{ fechaCorta(s.fecha) }}</td>
+                  <td>{{ s.hora }}</td>
+                  <td>{{ resumenSeries(s) }}</td>
+                  <td>{{ repeticiones(s) }}</td>
+                  <td>{{ porcentajeBien(s) }}</td>
+                  <td>{{ duracion(s.segundos) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  }
+</section>

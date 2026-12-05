@@ -1,0 +1,225 @@
+<section class="ficha-medica">
+  <div class="ficha-medica__nav">
+    <a routerLink="/socios" class="ficha-medica__volver">← Socios</a>
+    @if (socio()) {
+      <span class="ficha-medica__nav-separador">·</span>
+      <a [routerLink]="['/socios', socioId, 'membresias']" class="ficha-medica__volver">Membresías del socio</a>
+    }
+  </div>
+
+  @if (socio(); as s) {
+    <header class="ficha-medica__encabezado">
+      <div>
+        <h1>Ficha Médica y Protocolo de Emergencias</h1>
+        <p class="ficha-medica__subtitulo">
+          <strong>{{ s.nombreCompleto }}</strong> · DNI {{ s.dni }} {{ s.telefono ? '· Tel. ' + s.telefono : '' }}
+        </p>
+      </div>
+
+      <div class="ficha-medica__insignia-wrap">
+        <span class="insignia-aptitud" [class]="'insignia-aptitud--' + evaluacionActual().estado">
+          ● {{ etiquetaAptitud(evaluacionActual().estado) }}
+        </span>
+        <small class="ficha-medica__aptitud-desc">{{ descripcionAptitud(evaluacionActual().estado) }}</small>
+      </div>
+    </header>
+  }
+
+  @if (errorMensaje()) {
+    <p class="ficha-medica__alerta ficha-medica__alerta--error">{{ errorMensaje() }}</p>
+  }
+
+  @if (exitoMensaje()) {
+    <p class="ficha-medica__alerta ficha-medica__alerta--exito">{{ exitoMensaje() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="ficha-medica__aviso">Cargando ficha médica…</p>
+  } @else if (socio()) {
+    <!-- TARJETA DESTACADA: PROTOCOLO RÁPIDO DE AUXILIO -->
+    @if (ficha(); as f) {
+      <div class="protocolo">
+        <div class="protocolo__icono">🚨</div>
+        <div class="protocolo__cuerpo">
+          <h2>Protocolo Rápido de Emergencia</h2>
+          <p class="protocolo__resumen">
+            En caso de desvanecimiento, mareo o accidente durante el entrenamiento:
+          </p>
+          <div class="protocolo__datos">
+            <div class="protocolo__item">
+              <span>Contacto de auxilio</span>
+              <strong>{{ f.contactoEmergenciaNombre }} {{ f.contactoEmergenciaParentesco ? '(' + f.contactoEmergenciaParentesco + ')' : '' }}</strong>
+              <a [href]="'tel:' + f.contactoEmergenciaTelefono" class="protocolo__tel">
+                📞 Llamar: {{ f.contactoEmergenciaTelefono }}
+              </a>
+            </div>
+            <div class="protocolo__item">
+              <span>Grupo Sanguíneo</span>
+              <strong>{{ f.grupoSanguineo ?? 'No registrado' }}</strong>
+            </div>
+            <div class="protocolo__item" [class.protocolo__item--alerta]="f.alergias">
+              <span>Alergias</span>
+              <strong>{{ f.alergias ?? 'Ninguna conocida' }}</strong>
+            </div>
+            <div class="protocolo__item" [class.protocolo__item--alerta]="f.condicionesMedicas">
+              <span>Condiciones médicas</span>
+              <strong>{{ f.condicionesMedicas ?? 'Ninguna reportada' }}</strong>
+            </div>
+          </div>
+          <div class="protocolo__pasos">
+            <span>Pasos de auxilio:</span>
+            <ol>
+              <li>Detener la actividad física de inmediato y colocar al socio en posición de descanso ventilada.</li>
+              <li>Llamar de inmediato a <strong>{{ f.contactoEmergenciaNombre }} ({{ f.contactoEmergenciaTelefono }})</strong>.</li>
+              <li>Si no responde o el cuadro es grave: Comunicar al <strong>SAMU (106)</strong> o a <strong>Bomberos (116)</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- FORMULARIO DE EVALUACIÓN CLÍNICA -->
+    <form class="ficha-medica__tarjeta" [formGroup]="formulario" (ngSubmit)="guardar()">
+      <h2>Evaluación de Salud y Aptitud Física</h2>
+      <p class="ficha-medica__nota">
+        Responde el cuestionario clínico oficial (PAR-Q). El sistema determinará la aptitud física del socio
+        de forma 100% automática según los riesgos detectados.
+      </p>
+
+      <!-- 1. CUESTIONARIO CLÍNICO DE DESCARTE (PAR-Q) -->
+      <h3 class="ficha-medica__seccion">1. Cuestionario Clínico de Descarte (PAR-Q)</h3>
+      <div class="cuestionario">
+        <!-- Pregunta 1 -->
+        <label class="cuestionario__item" [class.cuestionario__item--activo]="formulario.controls.dolorPecho.value">
+          <input type="checkbox" formControlName="dolorPecho" />
+          <div class="cuestionario__texto">
+            <strong>¿Siente dolor u opresión en el pecho durante o después de realizar esfuerzo físico?</strong>
+            <small>Factor de riesgo cardiovascular mayor (activa Requiere evaluación médica).</small>
+          </div>
+        </label>
+
+        <!-- Pregunta 2 -->
+        <label class="cuestionario__item" [class.cuestionario__item--activo]="formulario.controls.problemaCardiaco.value">
+          <input type="checkbox" formControlName="problemaCardiaco" />
+          <div class="cuestionario__texto">
+            <strong>¿Tiene diagnóstico médico de alguna afección o cardiopatía?</strong>
+            <small>Antecedente coronario, arritmia o prescripción de ejercicio bajo vigilancia médica.</small>
+          </div>
+        </label>
+
+        <!-- Pregunta 3 -->
+        <label class="cuestionario__item" [class.cuestionario__item--activo]="formulario.controls.mareosDesmayos.value">
+          <input type="checkbox" formControlName="mareosDesmayos" />
+          <div class="cuestionario__texto">
+            <strong>¿Sufre frecuentemente de mareos, vértigos o pérdida del conocimiento?</strong>
+            <small>Riesgo de desvanecimiento o caída súbita durante series pesadas.</small>
+          </div>
+        </label>
+
+        <!-- Pregunta 4 -->
+        <label class="cuestionario__item" [class.cuestionario__item--activo]="formulario.controls.cirugiaReciente.value">
+          <input type="checkbox" formControlName="cirugiaReciente" />
+          <div class="cuestionario__texto">
+            <strong>¿Ha tenido alguna intervención quirúrgica mayor en los últimos 6 meses?</strong>
+            <small>Posquirúrgico reciente que requiere alta médica explícita.</small>
+          </div>
+        </label>
+
+        <!-- Pregunta 5 -->
+        <label class="cuestionario__item" [class.cuestionario__item--activo]="formulario.controls.hipertension.value">
+          <input type="checkbox" formControlName="hipertension" />
+          <div class="cuestionario__texto">
+            <strong>¿Padece de hipertensión arterial o asma en tratamiento?</strong>
+            <small>Condición controlada; apto con protocolo de descansos e hidratación.</small>
+          </div>
+        </label>
+
+        <!-- Pregunta 6 -->
+        <label class="cuestionario__item" [class.cuestionario__item--activo]="formulario.controls.problemaArticular.value">
+          <input type="checkbox" formControlName="problemaArticular" />
+          <div class="cuestionario__texto">
+            <strong>¿Tiene problemas articulares, de columna o lesiones óseas activas?</strong>
+            <small>Requiere ajuste biomecánico y evitar sobrecargas vertebrales o articulares.</small>
+          </div>
+        </label>
+      </div>
+
+      <!-- PANEL DE DIAGNÓSTICO AUTOMÁTICO EN TIEMPO REAL -->
+      <div class="diagnostico-caja" [class]="'diagnostico-caja--' + evaluacionActual().nivel">
+        <div class="diagnostico-caja__header">
+          <span class="diagnostico-caja__icono">{{ evaluacionActual().icono }}</span>
+          <div>
+            <span class="diagnostico-caja__sub">DIAGNÓSTICO CALCULADO AUTOMÁTICAMENTE:</span>
+            <strong class="diagnostico-caja__titulo">{{ etiquetaAptitud(evaluacionActual().estado) }}</strong>
+          </div>
+        </div>
+        <p class="diagnostico-caja__motivo">{{ evaluacionActual().motivo }}</p>
+      </div>
+
+      <!-- 2. CONTACTO DE EMERGENCIA (OBLIGATORIO) -->
+      <h3 class="ficha-medica__seccion">2. Contacto de Auxilio en Emergencias (Obligatorio)</h3>
+      <div class="ficha-medica__fila">
+        <label class="campo">
+          <span>Nombre de contacto *</span>
+          <input type="text" formControlName="contactoEmergenciaNombre" placeholder="Ej. Rosa Paredes" />
+          @if (formulario.controls.contactoEmergenciaNombre.touched && formulario.controls.contactoEmergenciaNombre.invalid) {
+            <small class="campo__error">El nombre del contacto es obligatorio.</small>
+          }
+        </label>
+
+        <label class="campo">
+          <span>Teléfono de emergencia *</span>
+          <input type="tel" formControlName="contactoEmergenciaTelefono" placeholder="Ej. 952123456" />
+          @if (formulario.controls.contactoEmergenciaTelefono.touched && formulario.controls.contactoEmergenciaTelefono.invalid) {
+            <small class="campo__error">El teléfono de emergencia es obligatorio.</small>
+          }
+        </label>
+
+        <label class="campo">
+          <span>Parentesco</span>
+          <input type="text" formControlName="contactoEmergenciaParentesco" placeholder="Ej. Cónyuge, Madre, Hermano" />
+        </label>
+      </div>
+
+      <!-- 3. ANTECEDENTES Y DETALLES MÉDICOS -->
+      <h3 class="ficha-medica__seccion">3. Antecedentes Clínicos y Observaciones</h3>
+      <div class="ficha-medica__fila">
+        <label class="campo">
+          <span>Grupo sanguíneo</span>
+          <select formControlName="grupoSanguineo">
+            <option [ngValue]="null">Seleccionar…</option>
+            @for (gs of gruposSanguineos; track gs) {
+              <option [value]="gs">{{ gs }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="campo">
+          <span>Alergias conocidas</span>
+          <input type="text" formControlName="alergias" placeholder="Ej. Penicilina, AINEs, polvo" />
+        </label>
+
+        <label class="campo">
+          <span>Medicamentos habituales</span>
+          <input type="text" formControlName="medicamentos" placeholder="Ej. Enalapril, Salbutamol" />
+        </label>
+      </div>
+
+      <label class="campo">
+        <span>Condiciones médicas preexistentes adicionales</span>
+        <textarea formControlName="condicionesMedicas" rows="2" placeholder="Ej. Lesión antigua de menisco, hernia discal L4-L5"></textarea>
+      </label>
+
+      <label class="campo">
+        <span>Observaciones e indicaciones para los entrenadores</span>
+        <textarea formControlName="observaciones" rows="2" placeholder="Ej. Hidratación constante, evitar sentadilla libre con barra"></textarea>
+      </label>
+
+      <div class="ficha-medica__acciones">
+        <button type="submit" class="boton boton--primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar evaluación clínica' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

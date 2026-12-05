@@ -1,0 +1,150 @@
+/* Usa las variables de color del check-in (--texto, --borde, --turquesa…). */
+.cam {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 2.75rem;
+  z-index: 5;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cam--oculta .cam__visor {
+  display: none;
+}
+
+.cam--oculta {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cam__visor {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: 2px solid var(--borde);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+}
+
+/* Espejo: la persona se ve como en un espejo, que es lo natural. El lienzo
+   de las cajas se voltea igual para que coincidan con la cara. */
+.cam__visor video,
+.cam__visor canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.cam__estado {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.cam__diagnostico {
+  font-size: 0.68rem;
+  color: var(--texto-2);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.cam__apagada {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 2.75rem;
+  font-size: 0.75rem;
+  color: var(--texto-2);
+}
+
+.panel {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  width: min(560px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.5rem;
+  background: var(--fondo);
+  border: 2px solid var(--violeta);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.panel h2 {
+  font-size: 1.2rem;
+}
+
+.panel__nota {
+  font-size: 0.8rem;
+  color: var(--texto-2);
+}
+
+.panel__check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.panel__fila {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.panel__campo {
+  flex: 1 1 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--texto-2);
+}
+
+.panel__campo input,
+.panel__campo select {
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--borde);
+  background: var(--campo);
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.panel__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.panel__acciones button {
+  padding: 0.55rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--borde);
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.panel__acciones .panel__guardar {
+  background: var(--turquesa);
+  border-color: var(--turquesa);
+  color: #0b1a18;
+}
+
+/* El selector de cámara va solo en su fila: sin esto, el flex-basis de
+   .panel__campo se aplica a la altura (el panel es una columna). */
+.panel > .panel__campo {
+  flex: none;
+}

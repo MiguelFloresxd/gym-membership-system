@@ -1,0 +1,258 @@
+# Pruebas de usuarios y roles con la extensión REST Client de VS Code.
+# Correr en orden, con la base recién creada (gymfit360-postgres.sql):
+#   1 Administrador (admin@gymfit.com / Admin123!)
+#   2 Maria Quispe, recepción (maria@gymfit.com / Recepcion123!)
+#   3 Pedro Mamani, recepción DESACTIVADO (pedro@gymfit.com)
+
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+@tokenRecepcion = {{loginRecepcion.response.body.token}}
+@nuevoId = {{nuevo.response.body.id}}
+
+### 0. Iniciar sesión como administrador -> 200
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gymfit.com",
+  "password": "Admin123!"
+}
+
+### 1. Iniciar sesión como recepción (María) -> 200
+# @name loginRecepcion
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@gymfit.com",
+  "password": "Recepcion123!"
+}
+
+### 2. Usuario desactivado (Pedro), contraseña correcta -> 403
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "pedro@gymfit.com",
+  "password": "Recepcion123!"
+}
+
+### 3. Contraseña equivocada -> 401 (no dice si el usuario existe)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "pedro@gymfit.com",
+  "password": "otra-cosa"
+}
+
+### 4. Listar usuarios -> 200 (activos primero; nunca trae la contraseña)
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{token}}
+
+### 5. Un usuario -> 200
+GET {{baseUrl}}/usuarios/2
+Authorization: Bearer {{token}}
+
+### 6. Crear una recepcionista -> 201
+# @name nuevo
+POST {{baseUrl}}/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Rosa Ticona",
+  "email": "Rosa@GymFit.com",
+  "rol": "recepcion",
+  "password": "Turno2026!"
+}
+
+### 7. Email que ya usa otro usuario -> 409
+POST {{baseUrl}}/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Otra María",
+  "email": "maria@gymfit.com",
+  "rol": "recepcion",
+  "password": "Turno2026!"
+}
+
+### 8. Contraseña de menos de 8 caracteres -> 400
+POST {{baseUrl}}/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Luis Apaza",
+  "email": "luis@gymfit.com",
+  "rol": "recepcion",
+  "password": "1234"
+}
+
+### 9. Rol que no existe -> 400
+POST {{baseUrl}}/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Luis Apaza",
+  "email": "luis@gymfit.com",
+  "rol": "gerente",
+  "password": "Turno2026!"
+}
+
+### 10. Intentar crearlo ya desactivado (campo no permitido) -> 400
+POST {{baseUrl}}/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Luis Apaza",
+  "email": "luis@gymfit.com",
+  "rol": "recepcion",
+  "password": "Turno2026!",
+  "activo": false
+}
+
+### 11. Corregir el nombre de Rosa -> 200
+PATCH {{baseUrl}}/usuarios/{{nuevoId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Rosa Ticona Flores"
+}
+
+### 12. La contraseña no se cambia con PATCH -> 400
+PATCH {{baseUrl}}/usuarios/{{nuevoId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "password": "OtraClave2026"
+}
+
+### 13. Quitarle el rol al único administrador activo -> 409
+PATCH {{baseUrl}}/usuarios/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "rol": "recepcion"
+}
+
+### 14. Desactivarse a uno mismo -> 409
+POST {{baseUrl}}/usuarios/1/desactivar
+Authorization: Bearer {{token}}
+
+### 15. Desactivar a Rosa -> 200
+POST {{baseUrl}}/usuarios/{{nuevoId}}/desactivar
+Authorization: Bearer {{token}}
+
+### 16. Desactivarla otra vez -> 409
+POST {{baseUrl}}/usuarios/{{nuevoId}}/desactivar
+Authorization: Bearer {{token}}
+
+### 17. Rosa ya no puede iniciar sesión -> 403
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "rosa@gymfit.com",
+  "password": "Turno2026!"
+}
+
+### 18. Activarla de nuevo -> 200
+POST {{baseUrl}}/usuarios/{{nuevoId}}/activar
+Authorization: Bearer {{token}}
+
+### 19. Ponerle una contraseña nueva -> 204
+POST {{baseUrl}}/usuarios/{{nuevoId}}/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "password": "NuevaClave2026"
+}
+
+### 20. Rosa entra con la contraseña nueva -> 200
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "rosa@gymfit.com",
+  "password": "NuevaClave2026"
+}
+
+### 21. Borrar un usuario -> 405 (se desactiva, no se borra)
+DELETE {{baseUrl}}/usuarios/3
+Authorization: Bearer {{token}}
+
+### 22. Recepción no maneja usuarios -> 403
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{tokenRecepcion}}
+
+### 23. Recepción no ve reportes -> 403
+GET {{baseUrl}}/reportes/cobros
+Authorization: Bearer {{tokenRecepcion}}
+
+### 24. Recepción no crea planes -> 403
+POST {{baseUrl}}/tipos-membresia
+Authorization: Bearer {{tokenRecepcion}}
+Content-Type: application/json
+
+{
+  "nombre": "Estudiante",
+  "precioBase": 60,
+  "meses": 1
+}
+
+### 25. Pero sí lee el catálogo, para poder vender -> 200
+GET {{baseUrl}}/tipos-membresia
+Authorization: Bearer {{tokenRecepcion}}
+
+### 26. Recepción vende una membresía -> 201 (vendidaPor: "Maria Quispe")
+POST {{baseUrl}}/socios/11/membresias
+Authorization: Bearer {{tokenRecepcion}}
+Content-Type: application/json
+
+{
+  "tipoMembresiaId": 1
+}
+
+### 27. Recepción no borra pagos -> 403
+DELETE {{baseUrl}}/pagos/1
+Authorization: Bearer {{tokenRecepcion}}
+
+### 28. Recepción sí abre el kiosco -> 201
+POST {{baseUrl}}/auth/kiosco
+Authorization: Bearer {{tokenRecepcion}}
+
+### 29. El administrador desactiva a María -> 200
+POST {{baseUrl}}/usuarios/2/desactivar
+Authorization: Bearer {{token}}
+
+### 30. El token de María todavía no vence, pero ya no sirve -> 401
+GET {{baseUrl}}/socios
+Authorization: Bearer {{tokenRecepcion}}
+
+### 31. La reactiva -> 200
+POST {{baseUrl}}/usuarios/2/activar
+Authorization: Bearer {{token}}
+
+### 32. El mismo token vuelve a servir -> 200
+GET {{baseUrl}}/socios
+Authorization: Bearer {{tokenRecepcion}}
+
+### 33. El registro público ya no existe -> 404
+POST {{baseUrl}}/auth/registrar
+Content-Type: application/json
+
+{
+  "nombre": "Intruso",
+  "email": "intruso@correo.com",
+  "password": "12345678"
+}

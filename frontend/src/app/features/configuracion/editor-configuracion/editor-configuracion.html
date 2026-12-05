@@ -1,0 +1,121 @@
+<section class="config">
+  <header class="config__cabeza">
+    <h1>Configuración</h1>
+    <p>Los datos del gimnasio y las reglas que el sistema usa al decidir.</p>
+    @if (ultimoCambio(); as cambio) {
+      <small class="config__ultimo">Último cambio: {{ cambio }}</small>
+    }
+  </header>
+
+  @if (cargando()) {
+    <p class="config__aviso">Cargando configuración…</p>
+  } @else {
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" class="config__form">
+      <!-- ================= Datos del gimnasio ================= -->
+      <fieldset class="tarjeta">
+        <legend>Datos del gimnasio</legend>
+        <p class="tarjeta__nota">El nombre, el domicilio y el teléfono se muestran en la portada.</p>
+
+        <label class="campo">
+          <span>Nombre del gimnasio *</span>
+          <input type="text" formControlName="nombreGimnasio" />
+          @if (formulario.controls.nombreGimnasio.touched && formulario.controls.nombreGimnasio.invalid) {
+            <small class="campo__error">El nombre es obligatorio (máximo 150 caracteres).</small>
+          }
+        </label>
+
+        <label class="campo">
+          <span>Domicilio</span>
+          <input type="text" formControlName="domicilio" placeholder="Jr. Ayacucho 520, Moquegua" />
+        </label>
+
+        <div class="fila">
+          <label class="campo">
+            <span>Teléfono</span>
+            <input type="text" formControlName="telefono" />
+          </label>
+
+          <label class="campo">
+            <span>RUC</span>
+            <input type="text" formControlName="ruc" inputmode="numeric" maxlength="11" placeholder="Opcional" />
+            @if (formulario.controls.ruc.invalid && formulario.controls.ruc.value.length > 0) {
+              <small class="campo__error">11 dígitos, empieza con 10 o 20 y el último dígito debe cuadrar.</small>
+            }
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- ================= Reglas del sistema ================= -->
+      <fieldset class="tarjeta">
+        <legend>Reglas del sistema</legend>
+        <p class="tarjeta__nota">Se aplican en el acto: la siguiente consulta ya usa el valor nuevo.</p>
+
+        <div class="regla">
+          <label class="campo campo--numero">
+            <span>Días de aviso de vencimiento</span>
+            <input type="number" formControlName="diasAviso" min="0" max="60" />
+          </label>
+          <div class="regla__texto">
+            <p>Una membresía pasa a <strong>«por vencer»</strong> cuando le quedan estos días o menos.
+              Lo usan la lista de membresías, el check-in y los reportes.</p>
+            @if (formulario.controls.diasAviso.invalid) {
+              <small class="campo__error">Un número entero de 0 a 60.</small>
+            } @else {
+              <small class="regla__ejemplo">{{ ejemploAviso() }}</small>
+            }
+          </div>
+        </div>
+
+        <div class="regla">
+          <label class="campo campo--numero">
+            <span>Minutos de espera entre ingresos</span>
+            <input type="number" formControlName="minutosEspera" min="0" max="240" />
+          </label>
+          <div class="regla__texto">
+            <p>Si un socio ya entró, el check-in no vuelve a <strong>registrarlo</strong> durante estos minutos.
+              Evita filas repetidas cuando alguien marca dos veces.</p>
+            @if (formulario.controls.minutosEspera.invalid) {
+              <small class="campo__error">Un número entero de 0 a 240.</small>
+            } @else {
+              <small class="regla__ejemplo">{{ ejemploEspera() }}</small>
+            }
+          </div>
+        </div>
+        <div class="regla">
+          <label class="campo campo--numero">
+            <span>Parecido mínimo del rostro</span>
+            <input type="number" formControlName="umbralRostro" min="0.2" max="0.8" step="0.001" />
+          </label>
+          <div class="regla__texto">
+            <p>El kiosco compara la cara con los rostros registrados y da un <strong>parecido</strong>.
+              Por debajo de este valor no reconoce a nadie y pide el DNI. Recomendado: 0.363.</p>
+            @if (formulario.controls.umbralRostro.invalid) {
+              <small class="campo__error">Un decimal de 0.2 a 0.8, con hasta 3 cifras.</small>
+            } @else {
+              <small class="regla__ejemplo">{{ ejemploUmbral() }}</small>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      @if (errorMensaje()) {
+        <p class="config__error">{{ errorMensaje() }}</p>
+      }
+      @if (exito()) {
+        <p class="config__ok">Configuración guardada.</p>
+      }
+
+      <div class="config__acciones">
+        @if (hayCambios()) {
+          <span class="config__pendiente">Hay cambios sin guardar</span>
+        }
+        <button type="button" class="boton boton--fantasma" [disabled]="!hayCambios() || guardando()" (click)="descartar()">
+          Descartar cambios
+        </button>
+        <button type="submit" class="boton boton--primario" [disabled]="!hayCambios() || guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

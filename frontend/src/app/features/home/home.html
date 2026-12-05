@@ -1,0 +1,85 @@
+<section class="hero">
+  <div class="hero__copia">
+    <h1>Entrena fuerte.<br /><span>Vive mejor.</span></h1>
+    <p class="hero__lead">
+      Somos el gimnasio de referencia en Ilo: equipos modernos, entrenadores
+      certificados y una comunidad que te empuja a llegar más lejos cada día.
+    </p>
+    <div class="hero__acciones">
+      <a routerLink="/login" class="boton boton--primario boton--lg">Comenzar ahora</a>
+      <a href="#planes" class="boton boton--fantasma boton--lg">Ver planes</a>
+    </div>
+  </div>
+
+  <div class="hero__panel">
+    @for (dato of estadisticas; track dato.etiqueta) {
+      <div class="hero__dato">
+        <strong>{{ dato.valor }}</strong>
+        <span>{{ dato.etiqueta }}</span>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="servicios" id="servicios">
+  <h2>Nuestros servicios</h2>
+  <div class="servicios__grid">
+    @for (servicio of servicios; track servicio.titulo) {
+      <article class="servicio">
+        <span class="servicio__icono">{{ servicio.icono }}</span>
+        <h3>{{ servicio.titulo }}</h3>
+        <p>{{ servicio.descripcion }}</p>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="planes" id="planes">
+  <h2>Elige tu plan</h2>
+  @if (cargandoPlanes()) {
+    <p class="planes__aviso">Cargando planes...</p>
+  } @else if (errorPlanes()) {
+    <p class="planes__aviso">No pudimos cargar los planes en este momento. Vuelve a intentarlo más tarde.</p>
+  } @else if (tarjetas().length === 0) {
+    <p class="planes__aviso">Pronto publicaremos nuestros planes.</p>
+  } @else {
+    <div class="planes__grid">
+      @for (plan of tarjetas(); track plan.id) {
+        <article class="plan" [class.plan--destacado]="plan.destacado">
+          @if (plan.destacado) {
+            <span class="plan__etiqueta">Más elegido</span>
+          }
+          <h3>{{ plan.nombre }}</h3>
+          <p class="plan__precio">{{ plan.precio }}<span>{{ plan.periodo }}</span></p>
+          <ul>
+            @for (beneficio of plan.beneficios; track beneficio) {
+              <li>{{ beneficio }}</li>
+            }
+          </ul>
+          <a
+            routerLink="/login"
+            class="boton"
+            [class.boton--primario]="plan.destacado"
+            [class.boton--fantasma]="!plan.destacado"
+          >
+            Inscribirme
+          </a>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+<footer class="pie">
+  @if (gimnasio(); as g) {
+    <p class="pie__nombre">{{ g.nombreGimnasio }}</p>
+    @if (g.domicilio || g.telefono) {
+      <p>
+        {{ g.domicilio }}
+        @if (g.domicilio && g.telefono) { · }
+        @if (g.telefono) { Tel. {{ g.telefono }} }
+      </p>
+    }
+  }
+  <p>© 2026 GymFit360 · Proyecto de prueba</p>
+</footer>

@@ -1,0 +1,133 @@
+# Pruebas de /api/tipos-membresia con la extensión REST Client de VS Code.
+# Cada petición se ejecuta con el enlace "Send Request" que aparece encima.
+# Primero la 0 (login): las demás toman el token de su respuesta.
+
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+
+### 0. Iniciar sesión
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gymfit.com",
+  "password": "Admin123!"
+}
+
+### 1. GET sin token -> 401
+GET {{baseUrl}}/tipos-membresia
+
+### 2. GET: listar todos los planes -> 200
+GET {{baseUrl}}/tipos-membresia
+Authorization: Bearer {{token}}
+
+### 3. GET con parámetro de consulta: solo los activos -> 200
+GET {{baseUrl}}/tipos-membresia?activo=true
+Authorization: Bearer {{token}}
+
+### 4. GET por id -> 200
+GET {{baseUrl}}/tipos-membresia/1
+Authorization: Bearer {{token}}
+
+### 5. GET por id inexistente -> 404
+GET {{baseUrl}}/tipos-membresia/999
+Authorization: Bearer {{token}}
+
+### 6. POST: crear un plan -> 201 + encabezado Location
+POST {{baseUrl}}/tipos-membresia
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Trimestral",
+  "precioBase": 210,
+  "meses": 3
+}
+
+### 7. POST repetido (mismo nombre) -> 409
+POST {{baseUrl}}/tipos-membresia
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Trimestral",
+  "precioBase": 210,
+  "meses": 3
+}
+
+### 8. POST con horario incoherente -> 400
+POST {{baseUrl}}/tipos-membresia
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Nocturno",
+  "precioBase": 60,
+  "meses": 1,
+  "horarioInicio": "22:00",
+  "horarioFin": "18:00"
+}
+
+### 9. PUT: reemplazar el plan completo -> 200
+# Observar que el plan 1 tenía horario 06:00-14:00 y aquí no se envía:
+# con PUT, lo que no se envía se pierde. El plan queda sin horario.
+PUT {{baseUrl}}/tipos-membresia/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Básico",
+  "precioBase": 85,
+  "meses": 1
+}
+
+### 10. PUT devolviendo el horario -> 200
+PUT {{baseUrl}}/tipos-membresia/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Básico",
+  "precioBase": 85,
+  "meses": 1,
+  "horarioInicio": "06:00",
+  "horarioFin": "14:00"
+}
+
+### 11. PATCH: desactivar un plan -> 200
+PATCH {{baseUrl}}/tipos-membresia/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "activo": false
+}
+
+### 12. PATCH intentando cambiar el precio -> 400
+PATCH {{baseUrl}}/tipos-membresia/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "precioBase": 10
+}
+
+### 13. DELETE -> 405 (los planes no se eliminan, se desactivan)
+DELETE {{baseUrl}}/tipos-membresia/3
+Authorization: Bearer {{token}}
+
+### 14. GET público, SIN token: lo que ve la portada -> 200
+# Solo planes activos y del más barato al más caro. El plan 3 (VIP) no
+# aparece porque la prueba 11 lo desactivó, y el Básico ya cuesta 85.
+GET {{baseUrl}}/planes-publicos
+
+### 15. POST a la ruta pública -> 404 (solo existe la lectura)
+POST {{baseUrl}}/planes-publicos
+Content-Type: application/json
+
+{
+  "nombre": "Gratis",
+  "precioBase": 0,
+  "meses": 12
+}

@@ -1,0 +1,350 @@
+/* Pantalla completa, sin la barra del sistema (como el check-in). */
+.est {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px max(16px, env(safe-area-inset-left, 0px)) 12px max(16px, env(safe-area-inset-right, 0px));
+  background: var(--color-bg);
+  color: var(--color-text);
+  overflow: auto;
+}
+
+.est__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.est__marca {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+}
+
+.est__quien {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.est__socio {
+  font-weight: 800;
+}
+
+.est__etiqueta {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}
+
+.est__etiqueta--ok {
+  background: var(--color-accent);
+  color: var(--color-accent-contraste);
+}
+
+.est__dni {
+  display: flex;
+  gap: 6px;
+}
+
+.est__dni input {
+  width: 9rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-surface-alt);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.est__entrada,
+.est__aviso {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.est__aviso {
+  border-left: 4px solid var(--color-accent);
+}
+
+.est__aviso--error {
+  border-left-color: var(--color-ember);
+}
+
+/* ----------------------------------------------------- escenario */
+
+.est__escenario {
+  flex: 1 1 auto; /* se queda con todo el alto que sobra */
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 12px;
+  min-height: 0;
+}
+
+.est__camara,
+.est__avatar {
+  position: relative;
+  min-height: 300px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+}
+
+.est__camara {
+  border: 3px solid var(--color-accent);
+}
+
+.est__camara[data-aviso='si'] {
+  border-color: #ffc04d;
+}
+
+/* Espejo: la persona se ve como frente a un espejo. */
+.est__camara video,
+.est__camara canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scaleX(-1);
+}
+
+.est__avatar canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.est__contador {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(21, 24, 27, 0.78);
+}
+
+.est__ejercicio {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+}
+
+.est__numero {
+  font-size: 4.5rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.est__correctas {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.est__falta,
+.est__tecnica {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight: 800;
+  text-align: center;
+  max-width: 90%;
+}
+
+.est__falta {
+  background: rgba(21, 24, 27, 0.85);
+}
+
+.est__tecnica {
+  background: #ffc04d;
+  color: #15181b;
+}
+
+.est__cubre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(21, 24, 27, 0.92);
+}
+
+.est__cubre--suave {
+  background: rgba(21, 24, 27, 0.7);
+}
+
+.est__cubre span {
+  color: var(--color-text-muted);
+}
+
+.est__espejo {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+/* ----------------------------------------------------- pie */
+
+.est__pie {
+  display: grid;
+  gap: 8px;
+}
+
+.est__opciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.est__opcion {
+  flex: 1 1 140px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid var(--color-surface-alt);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.est__opcion--activa {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-contraste);
+}
+
+.est__instruccion {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.est__series {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.est__series ol {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+  min-width: 0;
+}
+
+.est__series li {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  font-size: 0.85rem;
+}
+
+.est__series li.est__vacio {
+  background: none;
+  color: var(--color-text-muted);
+}
+
+.est__total {
+  font-weight: 800;
+}
+
+.est__diagnostico {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.est__panel {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 30;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-alt);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+.est__panel h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.est__panel label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+}
+
+.est__panel input[type='number'] {
+  width: 4.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-surface-alt);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.est__panel-botones {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 800px) {
+  .est {
+    position: static;
+    min-height: 100vh;
+  }
+
+  .est__escenario {
+    grid-template-columns: 1fr;
+  }
+
+  .est__camara,
+  .est__avatar {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+}

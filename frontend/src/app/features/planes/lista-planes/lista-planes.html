@@ -1,0 +1,81 @@
+<section class="planes">
+  <header class="planes__encabezado">
+    <div>
+      <h1>Planes</h1>
+      <p>Catálogo de membresías que se venden en recepción.</p>
+    </div>
+    <a routerLink="/planes/nuevo" class="boton boton--primario">Nuevo plan</a>
+  </header>
+
+  <div class="planes__pestanas">
+    <button type="button" class="pestana" [class.pestana--activa]="filtro() === 'todos'" (click)="cambiarFiltro('todos')">
+      Todos
+    </button>
+    <button type="button" class="pestana" [class.pestana--activa]="filtro() === 'activos'" (click)="cambiarFiltro('activos')">
+      Activos
+    </button>
+    <button type="button" class="pestana" [class.pestana--activa]="filtro() === 'inactivos'" (click)="cambiarFiltro('inactivos')">
+      Inactivos
+    </button>
+  </div>
+
+  @if (errorMensaje()) {
+    <p class="planes__error">{{ errorMensaje() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="planes__aviso">Cargando...</p>
+  } @else if (planes().length === 0) {
+    <p class="planes__aviso">
+      @if (filtro() === 'inactivos') {
+        No hay planes desactivados.
+      } @else {
+        Todavía no hay planes.
+      }
+    </p>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Precio</th>
+          <th>Duración</th>
+          <th>Horario</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (plan of planes(); track plan.id) {
+          <tr [class.tabla__fila--inactiva]="!plan.activo">
+            <td>{{ plan.nombre }}</td>
+            <td>{{ precioSoles(plan.precioBase) }}</td>
+            <td>{{ duracion(plan.meses) }}</td>
+            <td>{{ horarioTexto(plan) }}</td>
+            <td>
+              <span class="estado" [class.estado--activo]="plan.activo">
+                {{ plan.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td class="tabla__acciones">
+              <a [routerLink]="['/planes', plan.id]" class="boton boton--fantasma">Editar</a>
+              <button
+                type="button"
+                class="boton boton--fantasma"
+                [disabled]="cambiando() === plan.id"
+                (click)="alternarActivo(plan)"
+              >
+                {{ plan.activo ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <p class="planes__nota">
+      Los planes no se eliminan: se desactivan. Un plan inactivo deja de venderse y de
+      aparecer en la portada, pero las membresías que ya se vendieron lo siguen usando.
+    </p>
+  }
+</section>

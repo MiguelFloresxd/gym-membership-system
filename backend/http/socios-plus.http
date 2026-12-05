@@ -1,0 +1,108 @@
+# Pruebas de Socios+ con la extensión REST Client de VS Code:
+# autocompletar por DNI y la ficha del socio.
+# Correr en orden, con la base recién creada y DNI_PROVEEDOR=simulado en el .env
+# (los DNIs 70000001 a 70000010 son de prueba; 99999999 simula el servicio caído).
+
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+@tokenRecepcion = {{loginRecepcion.response.body.token}}
+@kiosco = {{credencial.response.body.token}}
+@nuevoId = {{nuevo.response.body.id}}
+
+### 0. Iniciar sesión como administrador -> 200
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gymfit.com",
+  "password": "Admin123!"
+}
+
+### 1. Iniciar sesión como recepción (María) -> 200
+# @name loginRecepcion
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@gymfit.com",
+  "password": "Recepcion123!"
+}
+
+### 2. Consultar un DNI sin sesión -> 401
+GET {{baseUrl}}/documentos/dni/70000001
+
+### 3. DNI con menos de 8 dígitos -> 400
+GET {{baseUrl}}/documentos/dni/1234
+Authorization: Bearer {{token}}
+
+### 4. DNI con letras -> 400
+GET {{baseUrl}}/documentos/dni/4587ABCD
+Authorization: Bearer {{token}}
+
+### 5. El DNI de Lucía: ya es socia, no se consulta afuera -> 409
+GET {{baseUrl}}/documentos/dni/45871236
+Authorization: Bearer {{token}}
+
+### 6. Un DNI que no es socio: autocompleta -> 200
+GET {{baseUrl}}/documentos/dni/70000001
+Authorization: Bearer {{token}}
+
+### 7. Recepción también puede consultar -> 200
+GET {{baseUrl}}/documentos/dni/70000004
+Authorization: Bearer {{tokenRecepcion}}
+
+### 8. Un DNI que no existe -> 404
+GET {{baseUrl}}/documentos/dni/70000099
+Authorization: Bearer {{token}}
+
+### 9. El servicio no responde (DNI reservado del modo simulado) -> 503
+GET {{baseUrl}}/documentos/dni/99999999
+Authorization: Bearer {{token}}
+
+### 10. Registrar al socio con los datos que devolvió la prueba 6 -> 201
+# @name nuevo
+POST {{baseUrl}}/socios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "dni": "70000001",
+  "nombre": "Rosa Elena",
+  "paterno": "Quispe",
+  "materno": "Mamani",
+  "telefono": "951300100"
+}
+
+### 11. El mismo DNI otra vez: ahora ya es socia -> 409
+GET {{baseUrl}}/documentos/dni/70000001
+Authorization: Bearer {{token}}
+
+### 12. Ficha de Lucía: membresía actual, deuda y asistencia -> 200
+GET {{baseUrl}}/socios/1/ficha
+Authorization: Bearer {{token}}
+
+### 13. Ficha de Ana: membresía congelada y una deuda -> 200
+GET {{baseUrl}}/socios/3/ficha
+Authorization: Bearer {{token}}
+
+### 14. Ficha de la socia nueva: sin membresía ni ingresos -> 200
+GET {{baseUrl}}/socios/{{nuevoId}}/ficha
+Authorization: Bearer {{tokenRecepcion}}
+
+### 15. Ficha de un socio que no existe -> 404
+GET {{baseUrl}}/socios/9999/ficha
+Authorization: Bearer {{token}}
+
+### 16. Ficha con un id que no es número -> 400
+GET {{baseUrl}}/socios/abc/ficha
+Authorization: Bearer {{token}}
+
+### 17. Credencial del kiosco -> 201
+# @name credencial
+POST {{baseUrl}}/auth/kiosco
+Authorization: Bearer {{token}}
+
+### 18. El kiosco no puede consultar DNIs -> 403
+GET {{baseUrl}}/documentos/dni/70000002
+Authorization: Bearer {{kiosco}}

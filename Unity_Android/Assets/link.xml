@@ -1,0 +1,6 @@
+<!-- Que el compilador web no elimine WebGLInput: AndroidPuente.LiberarTeclado() la busca por su nombre. -->
+<linker>
+  <assembly fullname="UnityEngine.WebGLModule">
+    <type fullname="UnityEngine.WebGLInput" preserve="all" />
+  </assembly>
+</linker>

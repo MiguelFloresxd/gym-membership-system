@@ -1,0 +1,42 @@
+@if (!pantallaCompleta()) {
+  <header class="topbar">
+    <a routerLink="/" class="topbar__marca"><strong>Gym</strong>Fit<strong>360</strong></a>
+
+    <nav class="topbar__nav">
+      <!-- Público: visible con o sin sesión -->
+      <a routerLink="/visor-3d" class="topbar__enlace">Equipos 3D</a>
+      <!-- También en una pestaña nueva. Con la sesión del personal iniciada, la
+           estación recibe su credencial y puede guardar las series del socio. -->
+      <a routerLink="/estacion" target="_blank" class="topbar__enlace">Estación ↗</a>
+
+      @if (auth.usuarioActual(); as yo) {
+        <a routerLink="/socios" class="topbar__enlace">Socios</a>
+        <a routerLink="/membresias" class="topbar__enlace">Membresías</a>
+        <!-- Solo administración. Esconder el enlace es comodidad: quien escriba
+             la dirección a mano lo frena el guard, y a la API, el backend. -->
+        @if (auth.esAdmin()) {
+          <a routerLink="/planes" class="topbar__enlace">Planes</a>
+          <a routerLink="/reportes" class="topbar__enlace">Reportes</a>
+          <a routerLink="/usuarios" class="topbar__enlace">Usuarios</a>
+          <a routerLink="/configuracion" class="topbar__enlace">Configuración</a>
+        }
+        <!-- target="_blank": el kiosco se abre en una pestaña nueva, con solo esa
+             pantalla. La pestaña del sistema queda libre para recepción. -->
+        <a routerLink="/check-in" target="_blank" class="topbar__enlace">Check-in ↗</a>
+        <span class="topbar__saludo">
+          {{ yo.nombre }}
+          <span class="rol" [class]="'rol rol--' + yo.rol">{{ etiquetaRol(yo.rol) }}</span>
+        </span>
+        <button type="button" class="boton boton--fantasma" (click)="cerrarSesion()">
+          Cerrar sesión
+        </button>
+      } @else {
+        <a routerLink="/login" class="boton boton--primario">Iniciar sesión</a>
+      }
+    </nav>
+  </header>
+}
+
+<main>
+  <router-outlet></router-outlet>
+</main>

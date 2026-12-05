@@ -1,0 +1,36 @@
+<section class="login">
+  <form class="login__tarjeta" [formGroup]="formulario" (ngSubmit)="enviar()">
+    <h1>Inicia sesión</h1>
+    <p class="login__subtitulo">Accede a tu cuenta de GymFit360.</p>
+
+    <label class="campo">
+      <span>Email</span>
+      <input type="email" formControlName="email" placeholder="tucorreo@ejemplo.com" autocomplete="email" />
+      @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
+        <small class="campo__error">Ingresa un email válido.</small>
+      }
+    </label>
+
+    <label class="campo">
+      <span>Contraseña</span>
+      <input type="password" formControlName="password" placeholder="••••••••" autocomplete="current-password" />
+      @if (formulario.controls.password.touched && formulario.controls.password.invalid) {
+        <small class="campo__error">Mínimo 6 caracteres.</small>
+      }
+    </label>
+
+    @if (errorMensaje()) {
+      <p class="login__error">{{ errorMensaje() }}</p>
+    }
+
+    <button type="submit" class="boton boton--primario boton--lg" [disabled]="cargando()">
+      {{ cargando() ? 'Ingresando…' : 'Ingresar' }}
+    </button>
+
+    <p class="login__ayuda">
+      Usuario de prueba: <code>admin&commat;gymfit.com</code> / <code>Admin123!</code>
+    </p>
+
+    <a routerLink="/" class="login__volver">← Volver al inicio</a>
+  </form>
+</section>

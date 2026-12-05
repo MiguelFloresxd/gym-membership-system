@@ -1,0 +1,244 @@
+# Pruebas de Configuración con la extensión REST Client de VS Code.
+# Correr en orden, con la base recién creada (gymfit360-postgres.sql).
+# La configuración es UNA sola fila: se lee con GET y se cambia con PATCH.
+# Al final, las pruebas devuelven los valores originales (5 días, 30 min).
+
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+@tokenRecepcion = {{loginRecepcion.response.body.token}}
+@kiosco = {{credencial.response.body.token}}
+
+### 0. Iniciar sesión como administrador -> 200
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gymfit.com",
+  "password": "Admin123!"
+}
+
+### 1. Iniciar sesión como recepción (María) -> 200
+# @name loginRecepcion
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@gymfit.com",
+  "password": "Recepcion123!"
+}
+
+### 2. Datos públicos, sin sesión (los usa la portada) -> 200
+# Solo nombre, domicilio y teléfono: ni RUC ni reglas.
+GET {{baseUrl}}/configuracion/publica
+
+### 3. La configuración completa sin sesión -> 401
+GET {{baseUrl}}/configuracion
+
+### 4. La configuración completa como administrador -> 200
+GET {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+
+### 5. Recepción también puede leerla -> 200
+GET {{baseUrl}}/configuracion
+Authorization: Bearer {{tokenRecepcion}}
+
+### 6. Pero recepción no puede cambiarla -> 403
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{tokenRecepcion}}
+Content-Type: application/json
+
+{
+  "diasAviso": 10
+}
+
+### 7. Sin ningún cambio -> 400
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### 8. Un campo que no existe -> 400
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "logo": "imagen.png"
+}
+
+### 9. Días de aviso como texto -> 400
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "diasAviso": "7"
+}
+
+### 10. Días de aviso fuera de rango (máximo 60) -> 400
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "diasAviso": 61
+}
+
+### 11. Minutos de espera negativos -> 400
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "minutosEspera": -1
+}
+
+### 12. Nombre del gimnasio vacío -> 400
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombreGimnasio": "   "
+}
+
+### 13. RUC con el dígito verificador equivocado -> 400
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ruc": "20567890122"
+}
+
+### 14. RUC que no empieza con 10 ni 20 -> 400
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ruc": "30567890121"
+}
+
+### 15. Quitar el RUC (es opcional) -> 200
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ruc": null
+}
+
+### 16. Devolver el RUC y cambiar el teléfono -> 200 (actualizadoPor: Administrador)
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ruc": "20567890121",
+  "telefono": "053 462000"
+}
+
+### 17. Membresías por vencer con 5 días de aviso -> 200 (aparece Carlos)
+GET {{baseUrl}}/membresias?estado=por-vencer
+Authorization: Bearer {{token}}
+
+### 18. Días de aviso en 0: solo avisa el último día -> 200
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "diasAviso": 0
+}
+
+### 19. Las mismas membresías, sin tocarlas -> 200 (Carlos ya figura vigente)
+GET {{baseUrl}}/membresias?estado=por-vencer
+Authorization: Bearer {{token}}
+
+### 20. El reporte usa el mismo valor -> 200 (diasAviso: 0)
+GET {{baseUrl}}/reportes/membresias
+Authorization: Bearer {{token}}
+
+### 21. Volver a 5 días -> 200
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "diasAviso": 5
+}
+
+### 22. Credencial del kiosco, para probar la espera -> 201
+# @name credencial
+POST {{baseUrl}}/auth/kiosco
+Authorization: Bearer {{token}}
+
+### 23. Lucía entró hace 10 minutos: con 30 de espera no se registra -> 200 (duplicado)
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "45871236"
+}
+
+### 24. Espera de 5 minutos -> 200
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "minutosEspera": 5
+}
+
+### 25. Lucía otra vez: ya pasaron más de 5 minutos -> 201 (se registra)
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "45871236"
+}
+
+### 26. Y enseguida otra vez -> 200 (duplicado: acaba de entrar)
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "45871236"
+}
+
+### 27. Espera en 0: cada marcación se registra -> 200
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "minutosEspera": 0
+}
+
+### 28. Lucía otra vez -> 201
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "45871236"
+}
+
+### 29. Volver a 30 minutos -> 200
+PATCH {{baseUrl}}/configuracion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "minutosEspera": 30
+}
+
+### 30. La credencial del kiosco no abre la configuración -> 403
+GET {{baseUrl}}/configuracion
+Authorization: Bearer {{kiosco}}

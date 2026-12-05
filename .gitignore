@@ -1,0 +1,34 @@
+# Dependencias
+node_modules/
+
+# Secretos y configuración local (contraseña de PostgreSQL, token de ApisPeru)
+.env
+.env.*
+!.env.example
+
+# Base SQLite local (se crea sola al arrancar)
+backend/gimnasio.db
+backend/gimnasio.db-*
+
+# Compilados y caché de Angular
+frontend/dist/
+frontend/.angular/
+frontend/out-tsc/
+
+# Unity: todo esto lo regenera el editor
+Unity_Android/Library/
+Unity_Android/Temp/
+Unity_Android/Obj/
+Unity_Android/Logs/
+Unity_Android/UserSettings/
+Unity_Android/Build/
+Unity_Android/Builds/
+Unity_Android/.vs/
+Unity_Android/*.csproj
+Unity_Android/*.sln
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+*.zip

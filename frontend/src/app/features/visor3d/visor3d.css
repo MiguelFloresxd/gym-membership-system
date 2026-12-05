@@ -1,0 +1,132 @@
+.visor {
+  padding: 3rem 6vw 4rem;
+}
+
+.visor__cabecera {
+  max-width: 46rem;
+  margin-bottom: 2rem;
+}
+
+.visor__cabecera h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin-bottom: 0.5rem;
+}
+
+.visor__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* El fondo coincide con el de la cámara de Unity (#1B1F2A) */
+.visor__escena {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #1b1f2a;
+  border: 1px solid var(--borde-linea);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.visor__lienzo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+
+.visor__aviso {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  background: #1b1f2a;
+}
+
+.visor__aviso--error {
+  color: var(--color-ember);
+}
+
+.visor__detalle {
+  max-width: 38rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.visor__barra {
+  width: 14rem;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--borde-linea);
+  overflow: hidden;
+}
+
+.visor__barra div {
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.2s ease;
+}
+
+.visor__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--borde-linea);
+  border-radius: 6px;
+}
+
+.visor__panel h2 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.visor__fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.visor__fila .boton {
+  flex: 1 1 auto;
+  padding: 0.6rem 1rem;
+}
+
+.visor__color {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+}
+
+.visor__color--activo {
+  outline-color: var(--color-text);
+}
+
+.visor__panel button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.visor__estado {
+  min-height: 3em;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 900px) {
+  .visor__cuerpo {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,127 @@
+# Pruebas de /api/socios con la extensión REST Client de VS Code.
+# Primero la 0 (login): las demás toman el token de su respuesta.
+
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+
+### 0. Iniciar sesión
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gymfit.com",
+  "password": "Admin123!"
+}
+
+### 1. GET: listar socios (más nuevos primero) -> 200
+GET {{baseUrl}}/socios
+Authorization: Bearer {{token}}
+
+### 2. GET con búsqueda por nombre -> 200
+GET {{baseUrl}}/socios?buscar=mamani
+Authorization: Bearer {{token}}
+
+### 3. GET con búsqueda por parte del DNI -> 200
+GET {{baseUrl}}/socios?buscar=702
+Authorization: Bearer {{token}}
+
+### 4. GET por id -> 200
+GET {{baseUrl}}/socios/1
+Authorization: Bearer {{token}}
+
+### 5. GET con id mal formado -> 400
+GET {{baseUrl}}/socios/abc
+Authorization: Bearer {{token}}
+
+### 6. POST: alta de socio -> 201 + encabezado Location
+POST {{baseUrl}}/socios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "dni": "71234567",
+  "nombre": "Rosa",
+  "paterno": "Huanca",
+  "materno": "Pari",
+  "telefono": "954777888"
+}
+
+### 7. POST con el mismo DNI -> 409
+POST {{baseUrl}}/socios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "dni": "71234567",
+  "nombre": "Otra",
+  "paterno": "Persona"
+}
+
+### 8. POST sin apellido paterno -> 400
+POST {{baseUrl}}/socios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "dni": "70000001",
+  "nombre": "Mario"
+}
+
+### 9. POST con un campo mal escrito -> 400
+POST {{baseUrl}}/socios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "dni": "70000001",
+  "nombre": "Mario",
+  "paterno": "Apaza",
+  "telfono": "951000000"
+}
+
+### 10. PATCH: cambiar solo el teléfono -> 200 (lo demás se conserva)
+PATCH {{baseUrl}}/socios/2
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "telefono": "951000111"
+}
+
+### 11. PATCH: corregir el DNI poniendo el de otro socio -> 409
+PATCH {{baseUrl}}/socios/2
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "dni": "45871236"
+}
+
+### 12. DELETE: enviar a la papelera -> 204 (sin cuerpo)
+# Ejecutarla dos veces seguidas: la segunda responde 409 porque ya está ahí.
+DELETE {{baseUrl}}/socios/3
+Authorization: Bearer {{token}}
+
+### 13. GET: ya no aparece en el listado -> 200
+GET {{baseUrl}}/socios
+Authorization: Bearer {{token}}
+
+### 14. GET: pero sí en la papelera -> 200
+GET {{baseUrl}}/socios?papelera=true
+Authorization: Bearer {{token}}
+
+### 15. POST con el DNI del socio que está en la papelera -> 409
+POST {{baseUrl}}/socios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "dni": "42365478",
+  "nombre": "Ana",
+  "paterno": "Condori"
+}
+
+### 16. POST: restaurar desde la papelera -> 200
+POST {{baseUrl}}/socios/3/restaurar
+Authorization: Bearer {{token}}

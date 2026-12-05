@@ -1,0 +1,130 @@
+<section class="est" (pointerdown)="desbloquearAudio()">
+  <!-- ============ barra superior ============ -->
+  <header class="est__barra">
+    <span class="est__marca">Gym<strong>Fit</strong>360 · Estación de ejercicio</span>
+
+    <div class="est__quien">
+      @if (socio(); as s) {
+        <span class="est__socio">{{ s.nombreCompleto }}</span>
+        <span class="est__etiqueta est__etiqueta--ok">se guarda</span>
+        <button type="button" class="boton boton--primario" (click)="terminarSesion()" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Terminar y guardar' }}
+        </button>
+      } @else if (estadoCredencial() === 'lista') {
+        @if (identificando() === 'no') {
+          <button type="button" class="boton boton--primario" (click)="entrarConRostro()">Entrar con mi rostro</button>
+          <form class="est__dni" (ngSubmit)="entrarConDni()">
+            <input name="dni" [(ngModel)]="dni" inputmode="numeric" maxlength="8" placeholder="o tu DNI" aria-label="DNI" />
+            <button type="submit" class="boton boton--fantasma">Entrar</button>
+          </form>
+        } @else {
+          <button type="button" class="boton boton--fantasma" (click)="cancelarEntrada()">Cancelar</button>
+        }
+        <span class="est__etiqueta">sin entrar: no se guarda</span>
+      } @else if (estadoCredencial() === 'libre') {
+        <span class="est__etiqueta" title="Para guardar, abre la estación desde el menú del sistema con una sesión iniciada.">
+          Modo libre: no se guarda
+        </span>
+      }
+    </div>
+  </header>
+
+  @if (mensajeEntrada()) {
+    <p class="est__entrada">{{ mensajeEntrada() }}</p>
+  }
+  @if (aviso(); as a) {
+    <p class="est__aviso" [class.est__aviso--error]="a.tipo === 'error'" role="status">{{ a.texto }}</p>
+  }
+
+  <!-- ============ cámara y avatar ============ -->
+  <div class="est__escenario">
+    <div class="est__camara" [attr.data-aviso]="cuenta().aviso ? 'si' : 'no'">
+      <video #video playsinline muted></video>
+      <canvas #lienzo></canvas>
+
+      <div class="est__contador">
+        <span class="est__ejercicio">{{ datosEjercicio().nombre }}</span>
+        <span class="est__numero" aria-live="polite">{{ cuenta().repeticiones }}</span>
+        <span class="est__correctas">{{ cuenta().correctas }} con buena técnica</span>
+      </div>
+
+      @if (cuenta().falta && camara() === 'lista' && !cargandoModelo()) {
+        <p class="est__falta">{{ cuenta().falta }}</p>
+      } @else if (cuenta().aviso) {
+        <p class="est__tecnica">{{ cuenta().aviso }}</p>
+      }
+
+      @if (camara() === 'error') {
+        <div class="est__cubre"><strong>No se pudo abrir la cámara</strong><span>{{ errorCamara() }}</span></div>
+      } @else if (camara() === 'abriendo' || cargandoModelo()) {
+        <div class="est__cubre"><strong>Preparando la cámara…</strong><span>La primera vez se descarga el modelo (unos segundos).</span></div>
+      } @else if (poses.estado() === 'error') {
+        <div class="est__cubre"><strong>No se pudo cargar MediaPipe</strong><span>{{ poses.error() }}</span></div>
+      }
+    </div>
+
+    @if (opciones().avatar) {
+      <div class="est__avatar">
+        <canvas #lienzoAvatar id="unity-estacion"></canvas>
+        @if (!avatarListo()) {
+          <div class="est__cubre est__cubre--suave">
+            @if (unity.estado() === 'error') {
+              <strong>No se pudo cargar el avatar</strong><span>{{ unity.detalleError() }}</span>
+            } @else {
+              <strong>Cargando el avatar…</strong><span>{{ (unity.progreso() * 100).toFixed(0) }} %</span>
+            }
+          </div>
+        }
+        <span class="est__espejo">{{ opciones().espejo ? 'espejo' : 'copia directa' }}</span>
+      </div>
+    }
+  </div>
+
+  <!-- ============ ejercicios y series ============ -->
+  <footer class="est__pie">
+    <div class="est__opciones" role="group" aria-label="Ejercicio">
+      @for (e of ejercicios; track e.id) {
+        <button type="button" class="est__opcion" [class.est__opcion--activa]="e.id === ejercicio()" (click)="elegir(e.id)">
+          {{ e.nombre }}
+        </button>
+      }
+    </div>
+
+    <p class="est__instruccion">{{ datosEjercicio().instruccion }}</p>
+
+    <div class="est__series">
+      <button type="button" class="boton boton--fantasma" (click)="cerrarSerie()" [disabled]="cuenta().repeticiones === 0">
+        Terminar serie
+      </button>
+      <ol>
+        @for (s of series(); track $index) {
+          <li><strong>{{ nombreEjercicio(s.ejercicio) }}</strong> {{ s.repeticiones }} rep. · {{ s.correctas }} bien · {{ s.segundos }} s</li>
+        } @empty {
+          <li class="est__vacio">Las series terminadas aparecen aquí.</li>
+        }
+      </ol>
+      <span class="est__total">Total: {{ totalRepeticiones() }} rep.</span>
+    </div>
+
+    <p class="est__diagnostico">
+      {{ cuadrosPorSegundo() }} cuadros/s · {{ milisegundos() }} ms · ángulo {{ cuenta().angulo ?? '–' }}° · Ctrl+D ajustes
+    </p>
+  </footer>
+
+  <!-- ============ panel Ctrl+D ============ -->
+  @if (panel()) {
+    <aside class="est__panel" aria-label="Ajustes de esta estación">
+      <h2>Ajustes de esta estación</h2>
+      <label><input type="checkbox" [ngModel]="opciones().espejo" (ngModelChange)="guardarPanel({ espejo: $event })" /> Avatar en espejo</label>
+      <label><input type="checkbox" [ngModel]="opciones().gpu" (ngModelChange)="guardarPanel({ gpu: $event })" /> MediaPipe con la tarjeta de video (GPU)</label>
+      <label><input type="checkbox" [ngModel]="opciones().avatar" (ngModelChange)="guardarPanel({ avatar: $event })" /> Mostrar el avatar (al volver a abrir)</label>
+      <label>Minutos sin nadie para cerrar la sesión del socio
+        <input type="number" min="1" max="10" [ngModel]="opciones().minutosInactivo" (ngModelChange)="guardarPanel({ minutosInactivo: +$event })" />
+      </label>
+      <div class="est__panel-botones">
+        <button type="button" class="boton boton--fantasma" (click)="restaurarPanel()">Valores por defecto</button>
+        <button type="button" class="boton boton--primario" (click)="panel.set(false)">Cerrar</button>
+      </div>
+    </aside>
+  }
+</section>

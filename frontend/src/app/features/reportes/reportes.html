@@ -1,0 +1,351 @@
+<section class="reportes">
+  <header class="reportes__encabezado">
+    <div>
+      <h1>Reportes</h1>
+      <p>Lo que ya guardaron las membresías, los pagos y el check-in, resumido. Aquí solo se lee: nada cambia.</p>
+    </div>
+    <button type="button" class="boton boton--fantasma" [disabled]="cargando()" (click)="actualizar()">
+      {{ cargando() ? 'Cargando…' : 'Actualizar' }}
+    </button>
+  </header>
+
+  <nav class="pestanas">
+    <button type="button" class="pestana" [class.pestana--activa]="seccion() === 'resumen'" (click)="cambiarSeccion('resumen')">
+      Resumen
+    </button>
+    <button type="button" class="pestana" [class.pestana--activa]="seccion() === 'asistencia'" (click)="cambiarSeccion('asistencia')">
+      Asistencia
+    </button>
+    <button type="button" class="pestana" [class.pestana--activa]="seccion() === 'dia'" (click)="cambiarSeccion('dia')">
+      Asistencia del día
+    </button>
+    <button type="button" class="pestana" [class.pestana--activa]="seccion() === 'ventas'" (click)="cambiarSeccion('ventas')">
+      Ventas
+    </button>
+  </nav>
+
+  @if (errorMensaje()) {
+    <p class="reportes__error">{{ errorMensaje() }}</p>
+  }
+
+  @switch (seccion()) {
+    <!-- ======================= RESUMEN ======================= -->
+    @case ('resumen') {
+      <!-- Las dos tarjetas necesitan los dos reportes: se muestran cuando llegaron ambos. -->
+      @if (cobros() && membresias()) {
+        @let c = cobros()!;
+        @let r = membresias()!;
+
+        <div class="cifras">
+          <article class="cifra">
+            <span>Cobrado este mes</span>
+            <strong>{{ precioSoles(cobradoEsteMes()) }}</strong>
+          </article>
+          <article class="cifra cifra--alerta">
+            <span>Por cobrar</span>
+            <strong>{{ precioSoles(r.porCobrar.total) }}</strong>
+            <small>en {{ r.porCobrar.membresias }} membresías</small>
+          </article>
+          <article class="cifra">
+            <span>Socios que pueden entrar</span>
+            <strong>{{ sociosActivos() }}</strong>
+            <small>de {{ r.socios }} socios</small>
+          </article>
+          <article class="cifra">
+            <span>Cobrado en {{ meses() }} meses</span>
+            <strong>{{ precioSoles(c.total) }}</strong>
+            <small>{{ c.pagos }} pagos</small>
+          </article>
+        </div>
+
+        <div class="rejilla">
+          <article class="tarjeta">
+            <header class="tarjeta__cabeza">
+              <h2>Cobros por mes</h2>
+              <div class="selector">
+                @for (n of [6, 12]; track n) {
+                  <button type="button" [class.selector--activo]="meses() === n" (click)="cambiarMeses(n)">{{ n }} meses</button>
+                }
+              </div>
+            </header>
+
+            <div class="barras" [class.barras--muchas]="meses() > 6">
+              @for (m of c.meses; track m.mes; let ultimo = $last) {
+                <div class="barras__columna" [title]="m.pagos + ' pagos'">
+                  <span class="barras__valor">{{ m.total ? precioSoles(m.total) : '—' }}</span>
+                  <div class="barras__barra" [class.barras__barra--actual]="ultimo" [style.height.%]="porcentaje(m.total, maxCobro())"></div>
+                  <span class="barras__etiqueta">{{ nombreMes(m.mes) }}</span>
+                </div>
+              }
+            </div>
+            <p class="tarjeta__nota">Suma de los pagos por su fecha de pago. El mes actual va resaltado y todavía no termina.</p>
+          </article>
+
+          <article class="tarjeta">
+            <header class="tarjeta__cabeza">
+              <h2>Estado de los socios</h2>
+              <a routerLink="/membresias" class="tarjeta__enlace">Ver membresías →</a>
+            </header>
+
+            <div class="estados">
+              <div class="circulo" [style.background]="circulo()">
+                <div class="circulo__centro">
+                  <strong>{{ r.socios }}</strong>
+                  <span>socios</span>
+                </div>
+              </div>
+
+              <ul class="leyenda">
+                @for (e of estados; track e) {
+                  <li>
+                    <i [style.background]="'var(--estado-' + e + ')'"></i>
+                    <span>{{ etiquetaEstadoSocio(e) }}</span>
+                    <strong>{{ r.porEstado[e] }}</strong>
+                  </li>
+                }
+              </ul>
+            </div>
+            <p class="tarjeta__nota">
+              Cada socio cuenta una vez, por su última membresía: la misma regla del check-in.
+              «Por vencer»: le quedan {{ r.diasAviso }} días o menos (se cambia en Configuración).
+            </p>
+          </article>
+        </div>
+      }
+    }
+
+    <!-- ======================= ASISTENCIA ======================= -->
+    @case ('asistencia') {
+      <div class="filtros">
+        <label>Desde <input type="date" [value]="desde()" [max]="hoy" (change)="desde.set(valorDe($event))" /></label>
+        <label>Hasta <input type="date" [value]="hasta()" [max]="hoy" (change)="hasta.set(valorDe($event))" /></label>
+        <button type="button" class="boton boton--primario" (click)="cargarAsistencia()">Buscar</button>
+        <span class="filtros__atajos">
+          <button type="button" (click)="ultimosDias(7)">Últimos 7 días</button>
+          <button type="button" (click)="ultimosDias(28)">4 semanas</button>
+          <button type="button" (click)="esteMes()">Este mes</button>
+        </span>
+      </div>
+
+      @if (asistencia(); as a) {
+        <div class="chips">
+          <span class="chip chip--ok">{{ plural(a.permitidos, 'permitido', 'permitidos') }}</span>
+          <span class="chip chip--mal">{{ plural(a.denegados, 'denegado', 'denegados') }}</span>
+          <span class="chip">{{ fechaCorta(a.desde) }} – {{ fechaCorta(a.hasta) }}</span>
+        </div>
+
+        <article class="tarjeta">
+          <header class="tarjeta__cabeza">
+            <h2>Ingresos por día</h2>
+            <span class="tarjeta__ayuda">Clic en un día para ver quién vino</span>
+          </header>
+
+          <div class="barras barras--dias">
+            @for (d of a.dias; track d.fecha) {
+              <button
+                type="button"
+                class="barras__columna"
+                [title]="fechaCorta(d.fecha) + ': ' + d.permitidos + ' permitidos, ' + d.denegados + ' denegados'"
+                (click)="verDia(d.fecha)"
+              >
+                <span class="barras__valor">{{ d.permitidos || '' }}</span>
+                <div class="barras__barra" [style.height.%]="porcentaje(d.permitidos, maxDia())"></div>
+                @if (d.denegados > 0) {
+                  <i class="barras__rechazo" [title]="d.denegados + ' denegados'"></i>
+                }
+                <span class="barras__etiqueta">{{ d.fecha.slice(8) }}</span>
+              </button>
+            }
+          </div>
+          <p class="tarjeta__nota">El punto rojo marca los días con intentos denegados.</p>
+        </article>
+
+        <div class="rejilla">
+          <article class="tarjeta">
+            <header class="tarjeta__cabeza"><h2>Por día de la semana</h2></header>
+            <div class="semana">
+              @for (d of a.porDiaSemana; track d.dia) {
+                <div class="semana__dia">
+                  <div class="semana__cuadro" [style.opacity]="0.12 + porcentaje(d.permitidos, maxDiaSemana()) / 115">
+                    {{ d.permitidos }}
+                  </div>
+                  <span>{{ nombreDiaSemana(d.dia) }}</span>
+                </div>
+              }
+            </div>
+            @if (diaMasConcurrido(); as top) {
+              <p class="tarjeta__nota">El día con más gente: <strong>{{ nombreDiaSemana(top.dia) }}</strong>.</p>
+            }
+          </article>
+
+          <article class="tarjeta">
+            <header class="tarjeta__cabeza"><h2>Por hora</h2></header>
+            <div class="barras barras--horas">
+              @for (h of horas(); track h.hora) {
+                <div class="barras__columna" [title]="h.hora + ':00 · ' + h.permitidos + ' permitidos'">
+                  <div class="barras__barra" [style.height.%]="porcentaje(h.permitidos, maxHora())"></div>
+                  <span class="barras__etiqueta">{{ h.hora }}</span>
+                </div>
+              }
+            </div>
+            <p class="tarjeta__nota">Hora local en que marcaron (de 5 a 22 h).</p>
+          </article>
+        </div>
+      }
+    }
+
+    <!-- ===================== ASISTENCIA DEL DÍA ===================== -->
+    @case ('dia') {
+      <div class="filtros">
+        <label>Fecha <input type="date" [value]="fechaDia()" [max]="hoy" (change)="fechaDia.set(valorDe($event))" /></label>
+        <button type="button" class="boton boton--primario" (click)="cargarDia()">Buscar</button>
+        <span class="filtros__atajos">
+          <button type="button" (click)="fechaDia.set(hoy); cargarDia()">Hoy</button>
+          <button type="button" (click)="fechaDia.set(sumarDiasHoy(-1)); cargarDia()">Ayer</button>
+        </span>
+        <button type="button" class="boton boton--fantasma filtros__exportar" [disabled]="!dia()?.ingresos?.length" (click)="exportarDia()">
+          Exportar CSV
+        </button>
+      </div>
+
+      @if (dia(); as d) {
+        <div class="chips">
+          <span class="chip chip--ok">{{ plural(d.permitidos, 'permitido', 'permitidos') }}</span>
+          <span class="chip chip--mal">{{ plural(d.denegados, 'denegado', 'denegados') }}</span>
+          <span class="chip">{{ fechaCorta(d.fecha) }}</span>
+        </div>
+
+        @if (d.ingresos.length === 0) {
+          <p class="reportes__aviso">Nadie marcó ingreso ese día. Prueba con otra fecha.</p>
+        } @else {
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Socio</th>
+                <th>Resultado</th>
+                <th>Membresía al ingresar</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (i of d.ingresos; track i.id) {
+                <tr>
+                  <td class="tabla__hora">{{ i.hora }}</td>
+                  <td>
+                    <a [routerLink]="['/socios', i.socioId, 'membresias']" class="tabla__socio">{{ i.socioNombre }}</a>
+                    <small>{{ i.socioDni }}</small>
+                  </td>
+                  <td>
+                    <span class="resultado" [class.resultado--mal]="i.resultado === 'denegado'">
+                      {{ i.resultado === 'permitido' ? 'Permitido' : 'Denegado' }}
+                    </span>
+                    <small>{{ etiquetaMotivo(i.motivo) }}</small>
+                  </td>
+                  <td>
+                    @if (i.estadoMembresia) {
+                      <span class="estado-membresia" [class]="'estado-membresia--' + i.estadoMembresia">
+                        {{ etiquetaEstado(i.estadoMembresia) }}
+                      </span>
+                    } @else {
+                      <small>Sin membresía</small>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p class="tarjeta__nota">
+            «Membresía al ingresar» es una copia guardada en ese momento: si después la renovó, aquí sigue diciendo
+            cómo estaba en la puerta.
+          </p>
+        }
+      }
+    }
+
+    <!-- ===================== VENTAS POR USUARIO ===================== -->
+    @case ('ventas') {
+      <div class="filtros">
+        <label>Desde <input type="date" [value]="ventasDesde()" [max]="hoy" (change)="ventasDesde.set(valorDe($event))" /></label>
+        <label>Hasta <input type="date" [value]="ventasHasta()" [max]="hoy" (change)="ventasHasta.set(valorDe($event))" /></label>
+        <label>
+          Vendida por
+          <select [value]="vendedor() ?? ''" (change)="elegirVendedor(valorDe($event))">
+            <option value="">Todos</option>
+            @for (u of vendedores(); track u.usuarioId) {
+              <option [value]="u.usuarioId">{{ u.nombre }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" class="boton boton--primario" (click)="cargarVentas()">Buscar</button>
+        <button type="button" class="boton boton--fantasma filtros__exportar" [disabled]="!ventas()?.ventas?.length" (click)="exportarVentas()">
+          Exportar CSV
+        </button>
+      </div>
+
+      @if (ventas(); as v) {
+        <div class="chips">
+          <span class="chip chip--ok">{{ plural(v.membresias, 'membresía', 'membresías') }}</span>
+          <span class="chip">{{ precioSoles(v.total) }}</span>
+          <span class="chip">{{ fechaCorta(v.desde) }} – {{ fechaCorta(v.hasta) }}</span>
+        </div>
+
+        @if (v.ventas.length === 0) {
+          <p class="reportes__aviso">No hubo ventas en ese rango.</p>
+        } @else {
+          <article class="tarjeta">
+            <header class="tarjeta__cabeza"><h2>Por usuario</h2></header>
+            <ul class="vendedores">
+              @for (u of v.porUsuario; track u.usuarioId) {
+                <li>
+                  <span class="vendedores__nombre">
+                    {{ u.nombre }}
+                    @if (!u.activo) {
+                      <small>(desactivado)</small>
+                    }
+                  </span>
+                  <div class="vendedores__pista">
+                    <div class="vendedores__barra" [style.width.%]="porcentaje(u.total, maxVendedor())"></div>
+                  </div>
+                  <span class="vendedores__cifra">{{ precioSoles(u.total) }} · {{ u.membresias }}</span>
+                </li>
+              }
+            </ul>
+            <p class="tarjeta__nota">
+              Cuenta la fecha en que se contrató cada membresía. Un usuario desactivado sigue apareciendo con lo que vendió.
+            </p>
+          </article>
+
+          <div class="desplazable">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Socio</th>
+                <th>Vendida por</th>
+                <th>Precio</th>
+                <th>Saldo</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (venta of v.ventas; track venta.id) {
+                <tr>
+                  <td class="tabla__hora">{{ fechaCorta(venta.fecha) }}</td>
+                  <td>
+                    <a [routerLink]="['/membresias', venta.id]" class="tabla__socio">{{ venta.socioNombre }}</a>
+                    <small>{{ venta.planNombre }}</small>
+                  </td>
+                  <td>{{ venta.vendidaPor }}</td>
+                  <td>{{ precioSoles(venta.precioAcordado) }}</td>
+                  <td [class.resultado--mal]="venta.saldoPendiente > 0">
+                    {{ venta.saldoPendiente > 0 ? precioSoles(venta.saldoPendiente) : 'Pagado' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          </div>
+        }
+      }
+    }
+  }
+</section>

@@ -1,0 +1,106 @@
+<section class="ficha">
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <a routerLink="/socios" class="ficha__volver">← Socios</a>
+    @if (socio(); as s) {
+      <a [routerLink]="['/socios', s.id, 'ficha-medica']" class="ficha__volver">Ficha médica y emergencias →</a>
+    }
+  </div>
+
+  <header>
+    <h1>{{ socio()?.nombreCompleto ?? 'Socio' }}</h1>
+    @if (socio(); as s) {
+      <p>DNI {{ s.dni }}</p>
+    }
+  </header>
+
+  @if (errorMensaje()) {
+    <p class="ficha__error">{{ errorMensaje() }}</p>
+  }
+  @if (exitoMensaje()) {
+    <p class="ficha__exito">{{ exitoMensaje() }}</p>
+  }
+
+  @if (socio()?.enPapelera) {
+    <p class="ficha__aviso">Este socio está en la papelera. Restáuralo para venderle una membresía.</p>
+  } @else if (socio()) {
+    <form class="ficha__tarjeta" [formGroup]="formulario" (ngSubmit)="contratar()">
+      <h2>Nueva membresía</h2>
+
+      <label class="campo">
+        <span>Plan *</span>
+        <!-- [ngValue] entrega el id como NÚMERO. Con value="..." llegaría como texto. -->
+        <select formControlName="tipoMembresiaId">
+          <option [ngValue]="null" disabled>Elige un plan…</option>
+          @for (plan of planes(); track plan.id) {
+            <option [ngValue]="plan.id">
+              {{ plan.nombre }} · {{ precioSoles(plan.precioBase) }} · {{ duracion(plan.meses) }}
+            </option>
+          }
+        </select>
+        @if (formulario.controls.tipoMembresiaId.touched && formulario.controls.tipoMembresiaId.invalid) {
+          <small class="campo__error">Elige un plan.</small>
+        }
+      </label>
+
+      <div class="ficha__fila">
+        <label class="campo">
+          <span>Empieza el *</span>
+          <input type="date" formControlName="fechaInicio" />
+        </label>
+
+        <label class="campo">
+          <span>Precio acordado (S/) *</span>
+          <input type="number" formControlName="precioAcordado" min="0" step="0.5" />
+          @if (formulario.controls.precioAcordado.touched && formulario.controls.precioAcordado.invalid) {
+            <small class="campo__error">Indica un precio de 0 o más.</small>
+          }
+        </label>
+      </div>
+
+      <p class="campo__ayuda">La fecha de fin la calcula el servidor con la duración del plan.</p>
+
+      <div class="ficha__acciones">
+        <button type="submit" class="boton boton--primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Registrar membresía' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  <h2>Historial</h2>
+  @if (cargando()) {
+    <p class="ficha__aviso">Cargando…</p>
+  } @else if (historial().length === 0) {
+    <p class="ficha__aviso">Este socio todavía no tiene membresías.</p>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Plan</th>
+          <th>Precio</th>
+          <th>Inicio</th>
+          <th>Fin</th>
+          <th>Estado</th>
+          <th>Saldo</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of historial(); track m.id) {
+          <tr>
+            <td><a [routerLink]="['/membresias', m.id]" class="tabla__enlace">{{ m.planNombre }}</a></td>
+            <td>{{ precioSoles(m.precioAcordado) }}</td>
+            <td>{{ fechaCorta(m.fechaInicio) }}</td>
+            <td>{{ fechaCorta(m.fechaFin) }}</td>
+            <td>
+              <span class="estado-membresia" [class]="'estado-membresia--' + m.estado">
+                {{ etiquetaEstado(m.estado) }}
+              </span>
+              <small>{{ detalleEstado(m) }}</small>
+            </td>
+            <td [class.tabla__debe]="m.saldoPendiente > 0">{{ textoSaldo(m.saldoPendiente) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

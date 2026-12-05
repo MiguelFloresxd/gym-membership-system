@@ -1,0 +1,242 @@
+# Pruebas de la estación de ejercicio con la extensión REST Client de VS Code.
+# Correr en orden, con la base recién creada.
+#
+# Para reconocer por la cara primero se registra el rostro de Lucía con
+# vectores de mentira (como en rostro.http): Lucía apunta al eje 0 y
+# «nadie» al eje 2.
+
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+@estacion = {{credencial.response.body.token}}
+@kiosco = {{credencialKiosco.response.body.token}}
+
+### 0. Iniciar sesión como administrador -> 200
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gymfit.com",
+  "password": "Admin123!"
+}
+
+### 1. Credencial de la estación -> 201
+# @name credencial
+POST {{baseUrl}}/auth/estacion
+Authorization: Bearer {{token}}
+
+### 2. Credencial de la estación sin sesión -> 401
+POST {{baseUrl}}/auth/estacion
+
+### 3. Credencial del kiosco (para probar que no sirve aquí) -> 201
+# @name credencialKiosco
+POST {{baseUrl}}/auth/kiosco
+Authorization: Bearer {{token}}
+
+### 4. Registrar el rostro de Lucía (personal) -> 201
+POST {{baseUrl}}/socios/1/rostro
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "muestras": [
+    [1, -0.002, 0.002, 0.017, -0.001, 0, 0.003, -0.013, 0, 0.005, 0.012, -0.016, -0.008, -0.016, 0.012, 0.008, -0.018, 0.019, 0.019, 0.006, 0.005, -0.014, -0.019, 0.001, -0.018, -0.012, -0.01, -0.019, -0.001, -0.002, 0.014, 0.001, 0.006, -0, 0.006, -0.002, -0.009, 0.02, 0.02, 0.014, 0.008, -0.007, -0.011, -0.008, -0.017, 0.011, -0.004, 0.014, -0.005, 0.018, 0.014, -0.02, -0.012, 0.016, -0.001, 0.019, -0.004, -0.017, 0.005, 0.011, -0.009, -0.017, -0.007, 0.019, 0.01, -0.015, -0.01, -0.016, -0.018, 0.012, -0.013, 0.002, -0.002, -0.012, 0.009, -0.015, 0.006, -0.015, -0.003, -0.011, -0.009, 0.019, 0.012, -0.008, 0.015, -0.012, -0.004, 0.014, 0.006, -0.016, 0.02, -0.011, -0.01, 0.011, -0.007, -0.008, -0.017, -0.016, 0.003, -0.01, 0.004, -0.005, -0.002, 0.018, -0.001, 0.003, 0.015, -0.013, -0.014, 0.016, 0.013, -0.01, -0.012, 0.01, 0.018, -0.012, 0.018, 0.015, 0.004, -0.003, -0.016, -0.018, 0.019, -0.01, 0.008, -0.01, 0.013, 0.004],
+    [1, -0.008, -0.013, 0.009, -0.017, -0.011, 0.002, 0.014, 0.005, -0.009, 0.017, -0.012, -0.019, -0.009, -0.002, -0.018, -0.013, -0.005, 0.003, -0.015, -0.006, 0.016, 0.019, 0.006, 0.008, 0.003, -0.014, -0.019, -0.019, 0.016, 0.008, 0.019, -0.019, 0.005, -0.001, 0.009, -0.007, 0.02, -0.017, 0.002, 0.009, 0.016, 0.009, 0.008, 0.012, 0.017, -0.006, 0.007, 0.016, 0.015, -0.003, 0.012, 0.015, 0.003, 0.005, -0.005, 0.003, 0.004, -0.017, 0.006, 0.02, 0.015, 0.009, -0.004, 0.009, 0.003, -0.002, 0.014, -0.017, 0.01, -0.019, 0.004, -0.001, -0.011, 0.008, -0, 0.005, 0.017, -0.01, -0.02, -0.008, 0.007, -0.012, -0.013, 0.016, 0.006, -0.002, 0.016, -0.007, 0.007, -0.012, -0.003, 0.012, 0.017, 0.015, -0.005, 0.003, -0.007, -0.015, -0, 0.013, 0.014, 0.008, 0.018, -0.009, -0.013, -0.002, -0.009, -0.011, -0.003, 0.005, -0, -0.007, 0.014, 0.019, -0.002, -0.017, -0.019, 0.015, -0.018, 0.008, 0.003, -0.008, 0.012, -0.019, -0.015, -0.002, -0.019],
+    [1, 0.013, -0.011, -0.014, -0.018, 0.005, -0.002, 0.005, 0.006, 0.012, 0.018, 0.007, -0.012, -0.001, -0.013, -0.02, -0.001, 0.009, -0.013, -0.009, -0.006, 0.008, 0.001, 0.005, 0.01, -0.004, 0.012, 0.016, -0.017, 0.017, 0.009, -0.015, -0.002, 0.005, 0.016, -0.005, 0.003, 0.015, 0.012, 0.018, -0.001, 0.006, -0.012, 0.009, 0.013, 0.006, 0.009, -0.011, 0.016, 0.019, 0.019, 0.001, 0.012, -0.007, 0.016, 0.014, -0.006, -0.017, -0.002, 0.002, 0.011, -0.001, -0.019, 0.012, -0.017, 0.012, -0.013, -0.007, 0.012, -0.014, -0.014, 0.001, 0.009, 0.014, 0.008, 0.018, -0, 0.018, -0.017, -0.011, 0.001, -0.008, 0.009, 0.006, 0.001, 0.014, 0.002, -0.008, -0.005, 0.014, 0.016, -0.012, 0.014, 0.019, 0.001, 0.003, -0.012, 0.001, 0, 0.004, -0.019, 0.019, 0.001, -0.004, 0.012, 0.003, -0, 0.008, -0.017, 0.002, -0.003, 0.018, 0.017, -0.009, -0.001, -0.015, -0.003, 0.013, 0.016, -0.001, -0.007, -0.012, 0.005, 0.017, -0.015, 0.011, -0.019, -0.012],
+    [1, -0.011, 0.007, -0.007, -0.006, 0.005, -0.016, 0.009, -0.015, 0, -0.01, -0.012, 0.001, -0.003, -0.005, -0.003, 0.001, -0.014, -0.012, 0.005, 0.006, 0.001, 0.014, 0.004, 0.014, -0.011, 0.01, 0.012, 0.016, -0.007, -0.007, 0.017, -0.011, 0.02, 0.016, -0.015, -0.01, 0.009, -0.01, -0.016, 0.013, -0.003, 0.012, -0.015, -0.004, 0.007, -0.019, -0.012, 0.007, 0.016, 0.019, -0.015, 0, 0.01, 0, 0.007, -0.012, -0.017, -0.016, -0.019, 0.002, 0.001, 0.003, -0.014, -0.013, -0.012, 0.014, 0.02, 0.017, -0.016, -0.018, 0.018, -0.002, 0.011, -0.007, -0.001, 0.001, -0.003, 0.004, -0.019, 0.008, 0.014, -0.013, -0.002, 0.01, -0.004, -0.012, -0.013, 0.001, -0.019, 0.016, 0.012, 0.008, 0.014, 0.005, -0.004, 0.004, 0, 0.019, 0.012, -0.01, 0.016, 0.01, 0.011, 0.013, -0.004, 0.016, 0.015, 0.008, 0.011, 0.011, -0.004, 0.009, -0.017, -0.006, -0.001, -0.02, -0.006, 0.006, 0.005, -0.011, 0.018, 0.007, -0.006, 0.006, 0.003, 0.001, -0.004],
+    [1, 0.02, 0.006, 0.008, 0.01, 0.019, -0.019, 0.005, 0.01, -0.01, -0.004, -0.018, -0.012, -0.005, -0.016, -0.01, 0.016, 0.002, 0, 0.019, 0.003, 0.02, 0.006, 0.012, -0.017, 0.004, 0.01, -0.018, 0.017, -0.014, -0.001, -0.013, -0, 0.004, -0.018, 0.018, -0.003, 0.001, 0.004, -0.005, -0.009, 0.006, 0.002, -0.009, 0.009, -0.008, -0.019, -0.01, -0.018, -0.014, 0.01, -0.004, 0.016, 0.01, -0.018, 0.02, 0.018, -0.017, 0.016, -0.003, -0.001, 0.019, -0.01, 0.001, 0.017, 0.009, -0.001, 0.019, 0.013, 0.004, -0.015, 0.005, -0.002, -0.012, -0.018, 0.001, -0.015, -0.002, 0.007, -0.002, -0.01, 0.003, -0.003, 0.011, 0.001, 0.02, 0.018, 0.009, -0.01, -0.015, 0.016, 0.011, 0.005, -0.006, -0.009, 0.007, 0.003, 0.004, 0.005, 0.01, -0.012, -0.01, 0.019, 0.017, 0.015, -0.018, -0.018, -0.009, -0.003, 0.005, -0.016, 0.002, -0.017, -0.017, 0.007, 0.002, 0.005, -0.005, -0.001, -0.012, -0.006, 0.01, 0.014, -0.017, -0.015, 0.012, 0.005, 0.011]
+  ]
+}
+
+### 5. Identificar sin credencial -> 401
+POST {{baseUrl}}/estacion/identificar
+Content-Type: application/json
+
+{
+  "dni": "45871236"
+}
+
+### 6. La sesión del personal no sirve en la estación -> 403
+POST {{baseUrl}}/estacion/identificar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "dni": "45871236"
+}
+
+### 7. La credencial del kiosco tampoco -> 403
+POST {{baseUrl}}/estacion/identificar
+Authorization: Bearer {{kiosco}}
+Content-Type: application/json
+
+{
+  "dni": "45871236"
+}
+
+### 8. Y la de la estación no registra ingresos -> 403
+POST {{baseUrl}}/ingresos
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "dni": "45871236"
+}
+
+### 9. Identificar a Lucía por su cara -> 200 (vía rostro)
+POST {{baseUrl}}/estacion/identificar
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "vector": [1, -0.011, -0.003, -0.01, 0.012, -0.005, 0.006, 0.02, -0.007, 0.002, 0.01, 0.017, -0.003, -0.005, -0.016, 0.015, -0.017, -0.017, 0.003, -0.001, 0.007, -0.008, 0.011, -0.017, -0.011, 0.006, -0.017, -0.008, 0.009, 0.008, -0.009, -0.014, -0.006, 0.009, -0.005, -0.015, 0.008, 0.003, 0.017, 0.018, 0.017, -0.002, 0.012, -0.008, -0.007, -0.004, 0.017, 0.016, -0.01, -0.006, -0.005, -0.005, -0.004, -0.004, -0.012, 0.003, 0.012, 0.002, 0.013, 0.003, -0.013, 0.01, 0.015, -0.009, -0.019, 0.001, 0.002, 0.003, 0.019, 0.006, 0.012, -0.017, 0.002, 0.012, -0.017, -0.017, 0.009, 0.016, -0.017, 0.005, -0.014, 0.01, 0.006, -0.01, -0.011, 0.011, 0.001, 0.011, -0.004, -0.006, 0.019, 0.007, -0, 0.001, 0.009, 0.008, 0.017, -0.004, 0.013, 0.007, 0.014, 0.012, 0.013, 0.016, 0.018, 0.006, 0.001, 0.008, 0.012, -0.003, -0.003, -0.014, 0.01, 0.02, -0.005, -0.013, -0.012, -0.003, -0.008, 0.019, -0.018, -0.008, -0.015, 0.006, 0.011, -0.013, -0.018, -0.002]
+}
+
+### 10. Una cara que no es de ningún socio -> 404
+POST {{baseUrl}}/estacion/identificar
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "vector": [0.003, 0.016, 1, -0.019, -0.016, -0.013, -0.011, -0.011, 0.009, 0.004, -0.011, -0.013, -0.009, -0.013, 0.01, -0.008, 0.002, 0.013, -0.001, -0.01, 0.015, 0.017, -0.006, 0.002, 0.018, -0.001, -0.011, -0.018, 0.018, 0.012, -0.005, 0.001, 0.001, -0.009, 0.02, 0.006, -0.01, -0.02, -0.001, -0.005, 0.012, 0.009, 0.004, -0.014, -0.014, -0.007, -0.01, 0.015, 0.001, 0.005, 0.02, -0.009, 0.001, -0.014, 0.011, -0.02, 0.013, 0.014, 0.013, -0.017, -0.009, 0.009, -0.016, -0.001, -0.001, 0.018, 0.003, 0.014, -0.008, 0.012, -0.003, 0.017, -0.016, 0.013, -0.012, 0.002, 0.001, -0.014, 0.013, -0.008, -0.008, -0.017, -0.008, -0.001, 0.009, -0.006, 0.007, -0.016, -0.004, -0.002, 0.019, 0.013, 0.006, -0.02, -0.005, 0.008, -0.011, 0.003, -0.002, -0.02, 0.02, 0.012, -0.012, 0.005, -0.008, -0.005, 0.002, -0.008, -0.007, -0.004, 0.007, -0.01, -0.012, 0.009, -0.007, 0.018, 0.003, 0.009, -0.007, 0.013, -0.016, -0.014, -0.016, 0.007, 0.008, -0.013, -0.004, 0.013]
+}
+
+### 11. Identificar a Carlos por DNI -> 200 (vía dni)
+POST {{baseUrl}}/estacion/identificar
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "dni": "70214589"
+}
+
+### 12. Un DNI que no es socio -> 404
+POST {{baseUrl}}/estacion/identificar
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "dni": "11111111"
+}
+
+### 13. Ni vector ni DNI válido -> 400
+POST {{baseUrl}}/estacion/identificar
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "dni": "123"
+}
+
+### 14. Un campo que no existe -> 400
+POST {{baseUrl}}/estacion/identificar
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "dni": "45871236",
+  "rol": "admin"
+}
+
+### 15. Guardar una sesión de Lucía (3 series) -> 201
+POST {{baseUrl}}/estacion/sesiones
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "socioId": 1,
+  "series": [
+    { "ejercicio": "sentadilla", "repeticiones": 12, "correctas": 11, "segundos": 46 },
+    { "ejercicio": "sentadilla", "repeticiones": 10, "correctas": 10, "segundos": 40 },
+    { "ejercicio": "curl", "repeticiones": 12, "correctas": 9, "segundos": 38 }
+  ]
+}
+
+### 16. Sin series -> 400
+POST {{baseUrl}}/estacion/sesiones
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "socioId": 1,
+  "series": []
+}
+
+### 17. Un ejercicio que la estación no cuenta -> 400
+POST {{baseUrl}}/estacion/sesiones
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "socioId": 1,
+  "series": [
+    { "ejercicio": "burpee", "repeticiones": 10, "correctas": 10, "segundos": 30 }
+  ]
+}
+
+### 18. Más correctas que repeticiones -> 400
+POST {{baseUrl}}/estacion/sesiones
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "socioId": 1,
+  "series": [
+    { "ejercicio": "curl", "repeticiones": 10, "correctas": 12, "segundos": 30 }
+  ]
+}
+
+### 19. Repeticiones en texto -> 400
+POST {{baseUrl}}/estacion/sesiones
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "socioId": 1,
+  "series": [{ "ejercicio": "press", "repeticiones": "10", "correctas": 10, "segundos": 30 }]
+}
+
+### 20. Un socio que no existe -> 404
+POST {{baseUrl}}/estacion/sesiones
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "socioId": 9999,
+  "series": [
+    { "ejercicio": "press", "repeticiones": 10, "correctas": 10, "segundos": 30 }
+  ]
+}
+
+### 21. La ficha de Lucía muestra sus sesiones (la nueva primero) -> 200
+GET {{baseUrl}}/socios/1/ficha
+Authorization: Bearer {{token}}
+
+### 22. Enviar a Lucía a la papelera (personal) -> 204
+DELETE {{baseUrl}}/socios/1
+Authorization: Bearer {{token}}
+
+### 23. En la papelera ya no se reconoce por su cara -> 404
+POST {{baseUrl}}/estacion/identificar
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "vector": [1, 0.004, -0.016, -0.011, -0.014, -0.015, -0.004, -0.017, 0.017, -0.003, 0, 0.006, 0.011, 0.013, -0.005, -0.007, -0.004, -0.019, -0.004, 0.008, 0.019, 0.012, 0.006, 0.004, -0.019, -0.007, -0.006, 0.006, -0.016, -0.005, 0, 0.012, 0.013, 0.004, -0.014, 0.011, 0.016, 0.002, -0.006, 0, -0.014, 0.009, 0.019, 0.001, 0.009, 0.013, -0.012, 0.018, 0.005, -0.012, -0.017, -0.01, 0.003, 0.008, -0.007, 0.017, -0.006, -0.001, -0.015, 0.019, -0.015, 0.016, 0.002, 0.002, 0.002, -0.009, 0.016, 0.02, 0.013, 0.004, -0.015, 0.013, -0.008, 0.016, -0.01, 0.003, 0.013, -0.013, 0.002, -0.017, -0.019, -0.013, 0.019, 0.018, 0.006, -0.008, 0.007, 0.01, -0.005, 0.004, 0.012, -0.019, -0.012, -0.001, -0.014, -0.005, 0.003, -0.013, 0.001, -0.009, 0.003, -0.007, 0.006, -0.018, 0.007, -0.014, 0.018, 0.004, -0.001, -0.004, 0.005, 0.008, 0.01, 0.01, -0.001, 0.02, 0.014, 0.014, -0.004, -0.003, 0.003, 0.016, 0.001, 0.001, -0.003, 0.016, -0.007, -0.018]
+}
+
+### 24. Ni se le guardan series -> 409
+POST {{baseUrl}}/estacion/sesiones
+Authorization: Bearer {{estacion}}
+Content-Type: application/json
+
+{
+  "socioId": 1,
+  "series": [
+    { "ejercicio": "jumping", "repeticiones": 20, "correctas": 20, "segundos": 30 }
+  ]
+}
+
+### 25. Sacarla de la papelera -> 200
+POST {{baseUrl}}/socios/1/restaurar
+Authorization: Bearer {{token}}

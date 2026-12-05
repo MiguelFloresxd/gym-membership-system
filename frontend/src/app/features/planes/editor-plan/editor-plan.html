@@ -1,0 +1,70 @@
+<section class="editor">
+  <form class="editor__tarjeta" [formGroup]="formulario" (ngSubmit)="guardar()">
+    <h1>{{ esEdicion() ? 'Editar plan' : 'Nuevo plan' }}</h1>
+    <p class="editor__subtitulo">
+      {{ esEdicion() ? 'Se guarda el plan completo: los cinco campos reemplazan a los anteriores.' : 'Los campos con * son obligatorios.' }}
+    </p>
+
+    @if (cargando()) {
+      <p class="editor__aviso">Cargando plan...</p>
+    }
+
+    @if (plan() && !plan()!.activo) {
+      <p class="editor__aviso">Este plan está desactivado: no se vende ni aparece en la portada. Se reactiva desde el listado.</p>
+    }
+
+    <label class="campo">
+      <span>Nombre *</span>
+      <input type="text" formControlName="nombre" placeholder="Trimestral" />
+      @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+        <small class="campo__error">El nombre es obligatorio (máximo 80 caracteres).</small>
+      }
+    </label>
+
+    <div class="editor__fila">
+      <label class="campo">
+        <span>Precio (S/) *</span>
+        <input type="number" formControlName="precioBase" min="0" step="0.01" placeholder="80" />
+        @if (formulario.controls.precioBase.touched && formulario.controls.precioBase.invalid) {
+          <small class="campo__error">Ingresa un precio de 0 o más.</small>
+        }
+      </label>
+
+      <label class="campo">
+        <span>Duración (meses) *</span>
+        <input type="number" formControlName="meses" min="1" step="1" />
+        @if (formulario.controls.meses.touched && formulario.controls.meses.invalid) {
+          <small class="campo__error">Debe ser un número entero de al menos 1.</small>
+        }
+      </label>
+    </div>
+
+    <div class="editor__fila">
+      <label class="campo">
+        <span>Horario desde</span>
+        <input type="time" formControlName="horarioInicio" />
+      </label>
+
+      <label class="campo">
+        <span>Horario hasta</span>
+        <input type="time" formControlName="horarioFin" />
+      </label>
+    </div>
+    <small class="campo__ayuda">Deja el horario vacío si el plan permite entrar a cualquier hora.</small>
+
+    @if (formulario.hasError('horarioIncoherente')) {
+      <small class="campo__error">La hora de inicio debe ser anterior a la de fin.</small>
+    }
+
+    @if (errorMensaje()) {
+      <p class="editor__error">{{ errorMensaje() }}</p>
+    }
+
+    <div class="editor__acciones">
+      <a routerLink="/planes" class="boton boton--fantasma">Cancelar</a>
+      <button type="submit" class="boton boton--primario" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando...' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+</section>

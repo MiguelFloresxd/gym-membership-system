@@ -1,0 +1,145 @@
+:root {
+  --color-bg: #15181b;
+  --color-surface: #1e2226;
+  --color-surface-alt: #262b30;
+  --color-text: #f3f4ef;
+  --color-text-muted: #9aa1a9;
+  --color-accent: #c6ff3d;
+  --color-accent-contraste: #15181b;
+  --color-ember: #ff5a36;
+  --borde-linea: rgba(243, 244, 239, 0.12);
+
+  --fuente-base: 'Archivo', system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--fuente-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.boton:active {
+  transform: scale(0.98);
+}
+
+.boton--primario {
+  background: var(--color-accent);
+  color: var(--color-accent-contraste);
+}
+
+.boton--primario:hover {
+  background: #d7ff6b;
+}
+
+.boton--fantasma {
+  background: transparent;
+  border-color: var(--borde-linea);
+  color: var(--color-text);
+}
+
+.boton--fantasma:hover {
+  border-color: var(--color-text-muted);
+}
+
+.boton--lg {
+  padding: 1rem 2rem;
+  font-size: 1.05rem;
+}
+
+/* Estado de una membresía. Es global porque lo usan dos pantallas
+   (el listado y la ficha del socio) y se ve igual en ambas. */
+.estado-membresia {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 3px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+
+.estado-membresia--vigente {
+  color: var(--color-accent);
+}
+
+.estado-membresia--por-vencer {
+  color: #ffc04d;
+}
+
+.estado-membresia--vencida {
+  color: var(--color-ember);
+}
+
+.estado-membresia--congelada {
+  color: #7cc7ff;
+}
+
+/* Rol de un usuario. Global: lo usan la barra, la lista y el editor de usuarios. */
+.rol {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.rol--admin {
+  color: var(--color-accent);
+}
+
+.rol--recepcion {
+  color: #b9a6ff;
+}
+

@@ -1,0 +1,84 @@
+<section class="membresias">
+  <header class="membresias__encabezado">
+    <div>
+      <h1>Membresías</h1>
+      <p>Planes vendidos a los socios. Para vender uno nuevo, entra al socio desde «Socios».</p>
+    </div>
+  </header>
+
+  <div class="membresias__pestanas">
+    @for (p of pestanas; track p.texto) {
+      <button
+        type="button"
+        class="pestana"
+        [class.pestana--activa]="filtro() === p.filtro"
+        (click)="cambiarFiltro(p.filtro)"
+      >
+        {{ p.texto }}
+      </button>
+    }
+  </div>
+
+  @if (errorMensaje()) {
+    <p class="membresias__error">{{ errorMensaje() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="membresias__aviso">Cargando…</p>
+  } @else if (membresias().length === 0) {
+    <p class="membresias__aviso">No hay membresías en esta lista.</p>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Socio</th>
+          <th>Plan</th>
+          <th>Precio</th>
+          <th>Inicio</th>
+          <th>Fin</th>
+          <th>Estado</th>
+          <th>Saldo</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of membresias(); track m.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/socios', m.socioId, 'membresias']" class="tabla__socio">{{ m.socioNombre }}</a>
+              <small>{{ m.socioDni }}</small>
+            </td>
+            <td>{{ m.planNombre }}</td>
+            <td>{{ precioSoles(m.precioAcordado) }}</td>
+            <td>{{ fechaCorta(m.fechaInicio) }}</td>
+            <td>{{ fechaCorta(m.fechaFin) }}</td>
+            <td>
+              <span class="estado-membresia" [class]="'estado-membresia--' + m.estado">
+                {{ etiquetaEstado(m.estado) }}
+              </span>
+              <small>{{ detalleEstado(m) }}</small>
+            </td>
+            <td [class.tabla__debe]="m.saldoPendiente > 0">{{ textoSaldo(m.saldoPendiente) }}</td>
+            <td class="tabla__acciones">
+              <a [routerLink]="['/membresias', m.id]" class="boton boton--fantasma">Pagos</a>
+              @if (m.estado !== 'vencida') {
+                <button
+                  type="button"
+                  class="boton boton--fantasma"
+                  [disabled]="cambiando() === m.id"
+                  (click)="alternarCongelada(m)"
+                >
+                  {{ m.estado === 'congelada' ? 'Descongelar' : 'Congelar' }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="membresias__nota">
+      El estado no se guarda: el servidor lo calcula cada vez con la fecha de hoy. Al
+      descongelar, la fecha de fin se corre tantos días como estuvo congelada.
+    </p>
+  }
+</section>

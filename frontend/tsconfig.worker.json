@@ -1,0 +1,11 @@
+/* Configuración de TypeScript para los Web Workers (archivos *.worker.ts). */
+/* Un worker no tiene document ni ventana: usa la librería "webworker". */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/worker",
+    "lib": ["es2022", "webworker"],
+    "types": []
+  },
+  "include": ["src/**/*.worker.ts"]
+}
